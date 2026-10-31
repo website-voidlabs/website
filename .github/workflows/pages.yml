@@ -1,0 +1,37 @@
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build site (fill in the real URL for SEO tags)
+        run: |
+          mkdir _site
+          tar --exclude=./.git --exclude=./.github --exclude=./_site --exclude=./scripts --exclude='*.md' -cf - . | tar -xf - -C _site
+          URL="${{ steps.pages.outputs.base_url }}"
+          URL="${URL%/}"
+          cd _site
+          sed -i "s|__SITE_URL__|$URL|g" index.html 404.html sitemap.xml robots.txt site.webmanifest
+          echo "Site URL: $URL"
+          ! grep -rn "__SITE_URL__" . || (echo "Unreplaced placeholder" && exit 1)
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
