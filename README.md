@@ -27,6 +27,7 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 ## Structure
 - `index.html` — all sections
+- `oisl-demo/index.html` — interactive OISL vs GS downlink trade-study demo (`/oisl-demo/`)
 - `assets/css/style.css`, `assets/js/main.js` — styling, orbit animation, launch chart
 - `assets/img/` — photos cropped from the deck (swap in higher-res originals when you have them)
 - `404.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `favicon.ico`, `.nojekyll`

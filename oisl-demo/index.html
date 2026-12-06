@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OISL vs GS downlink | voidlabs</title>
+<meta name="description" content="Interactive trade study comparing X-band ground stations, optical intersatellite link (OISL) relays, and hybrid downlink for a 3-satellite sun-synchronous imaging constellation.">
+<link rel="canonical" href="https://www.voidlabs.tech/oisl-demo/">
+<meta property="og:site_name" content="voidlabs">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.voidlabs.tech/oisl-demo/">
+<meta property="og:title" content="OISL vs GS downlink | voidlabs">
+<meta property="og:description" content="Interactive trade study comparing X-band ground stations, optical intersatellite link (OISL) relays, and hybrid downlink for an EO constellation.">
+<meta property="og:image" content="https://www.voidlabs.tech/assets/img/og.png">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="ds/bundle.css">
+<style>
+/* VOICE: voidlabs mission analysis: calm, exact, numbers treated like flight data.
+   IDEA: an operations trade-study console under the voidlabs mark: the void is the hero, red only where something orbits.
+   PICTURE: OrbitField hero, then the live ground-track plate with relay orbits drawn in orbit red.
+   COLOUR and TYPE: voidlabs tokens (Vacuum light / Void dark); series ink, nominal, orbit; League Spartan headings, IBM Plex Sans text, IBM Plex Mono data.
+   LAYOUT: NavBar, OrbitField hero with readouts, inputs rail left, results right, GroundTrack footer band. */
+@font-face{font-family:"League Spartan";src:url(ds/fonts/LeagueSpartan-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url(ds/fonts/IBMPlexSans-Variable.woff2) format("woff2");font-weight:100 700;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(ds/fonts/IBMPlexMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(ds/fonts/IBMPlexMono-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{color-scheme:light dark;
+--surface:light-dark(#ffffff,#000000);--surface-raised:light-dark(#f4f5f6,#121315);--surface-well:light-dark(#e8eaed,#1d1f23);--line:light-dark(#d4d8dd,#2d3036);--line-strong:light-dark(#7e858f,#6e757f);
+--ink:light-dark(#000000,#ffffff);--ink-muted:light-dark(#4d535b,#a8aeb6);--ink-subtle:light-dark(#656b74,#8d949d);--orbit:#ff3131;--orbit-ink:light-dark(#cc1d1d,#ff6161);--orbit-soft:light-dark(#ffecec,#2c0909);--on-orbit:light-dark(#ffffff,#000000);
+--action:light-dark(#000000,#ffffff);--action-hover:light-dark(#2c2f34,#d6d9dd);--on-action:light-dark(#ffffff,#000000);--kapton:#e0a526;--kapton-ink:light-dark(#8a5b00,#f2c15a);--on-kapton:#000000;--kapton-soft:light-dark(#fff4d9,#2b1f03);
+--nominal:light-dark(#0a5ac2,#70b2ff);--nominal-soft:light-dark(#e6f0fd,#0a1e38);--focus:var(--nominal);--link-underline:var(--orbit);--void:#000000;--vacuum:#ffffff;--viz-3:light-dark(#b07a00,#e0a526);
+--font-display:"League Spartan","Futura","Century Gothic",sans-serif;--font-sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;--space-8:64px;--space-9:96px;
+--radius-sm:4px;--radius-md:8px;--radius-lg:16px;--radius-full:9999px;--ease-standard:cubic-bezier(0.2,0,0,1);
+--shadow-overlay:light-dark(0 12px 32px rgba(0,0,0,.16),0 12px 32px rgba(0,0,0,.6));
+/* page roles mapped onto voidlabs tokens */
+--bg:var(--surface);--mut:var(--ink-muted);--rule:var(--line);--panel:var(--surface-raised);--acc:var(--viz-3);--lines:var(--line-strong);
+--s1:var(--ink);--s2:var(--nominal);--s3:var(--orbit);--ocean:var(--surface-raised);--land:var(--line);--night:light-dark(rgba(0,0,0,.10),rgba(0,0,0,.55))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/26px var(--font-sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;text-wrap:balance;margin:0}
+h2{font-size:32px;line-height:36px;letter-spacing:-0.01em;margin-bottom:var(--space-2)}
+.mut{color:var(--ink-muted)}.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.fig{position:relative;min-height:240px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+a{color:var(--ink);text-decoration-color:var(--link-underline);text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="navRoot"><header class="vl-nav"><span class="mut">voidlabs</span></header></div>
+<style>
+@media(max-width:760px){.vl-nav ul{display:none}}
+.vl-nav{position:relative}
+.hero{position:relative;border-bottom:1px solid var(--line);min-height:380px;overflow:hidden}
+.heroBg{position:absolute;inset:0}.heroBg>.vl-gfx-field{height:100%;min-height:0!important}
+.heroPanel{position:relative;margin:var(--space-7) 0 var(--space-7) max(4vw,16px);max-width:min(58%,760px);background:var(--surface);border-radius:var(--radius-lg);padding:var(--space-5) var(--space-5) var(--space-5) 0}
+.heroIn{position:relative}
+.hero h1{font-size:clamp(32px,4.2vw,44px);line-height:1.05;letter-spacing:-0.01em}
+.hero p{margin:var(--space-3) 0 0;max-width:62ch;font-size:17px;line-height:28px}
+.hero .tag{display:block;font-size:12px;line-height:16px;color:var(--ink-muted);margin-top:var(--space-3)}
+.readouts{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-top:var(--space-5)}
+.readouts .vl-tm{border-top:3px solid var(--k);min-width:0}
+@media(max-width:900px){.heroPanel{max-width:none;margin:0;padding:var(--space-5) max(4vw,16px) var(--space-6);border-radius:0}.heroBg{position:relative;height:190px}.readouts{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:601px) and (max-width:900px){.readouts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="hero" aria-labelledby="headline">
+ <div class="heroBg" id="heroBg" aria-hidden="true"></div>
+ <div class="heroPanel"><div class="heroIn">
+  <h1 id="headline">Relay-assisted downlink for a 3-satellite SSO imaging constellation</h1>
+  <p id="sub">We simulate a day in the life of 3 EO satellites in a 10:30 LTDN sun-synchronous orbit and compare X-band ground stations only, an optical relay constellation only, and both together.</p>
+  <span class="tag">Simplified analysis model: circular orbits, J2 nodal precession, spherical Earth, 1° land mask. Indicative, not mission-grade.</span>
+ </div>
+ <div class="readouts" id="readouts" aria-label="Mean imaging-to-ground latency by scenario"></div>
+ </div>
+</section>
+
+<style>
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:0;align-items:start}
+aside{border-right:1px solid var(--rule);padding:14px 18px 40px;position:sticky;top:0;max-height:100vh;overflow-y:auto}
+aside details{border-bottom:1px solid var(--rule);padding:8px 0 12px}
+aside summary{font-family:var(--font-display);font-weight:600;font-size:18px;line-height:24px;cursor:pointer;padding:6px 0;list-style-position:outside}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;margin:9px 0}
+.ctl label{font-size:14px;line-height:20px;font-weight:500}.ctl output{font-family:var(--font-mono);font-size:14px;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ink);height:26px;margin:0}
+select,button,input[type=number]{font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-sm);min-height:36px;padding:4px 10px}
+button{cursor:pointer;font-weight:500;transition:background-color 120ms var(--ease-standard),border-color 120ms}button:hover{background:var(--surface-raised);border-color:var(--ink)}button.pri{background:var(--action);color:var(--on-action);border-color:var(--action)}button.pri:hover{background:var(--action-hover)}button:disabled{background:var(--surface-well);color:var(--ink-subtle);border-color:transparent;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.presets button{font-size:13px;min-height:32px;padding:2px 9px;font-weight:500}
+.presets button[aria-pressed=true]{border-color:var(--ink);background:var(--surface-well);font-weight:600}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
+.chk input{width:18px;height:18px;accent-color:var(--ink)}
+.readout{background:var(--surface-raised);border-radius:var(--radius-md);padding:var(--space-3);font-size:14px;line-height:20px;margin-top:var(--space-2)}.readout b{font-family:var(--font-mono);font-weight:500}
+table.gst{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+table.gst th{font-weight:500;color:var(--mut);text-align:center;font-size:12px}table.gst th:first-child{text-align:left}
+table.gst td{padding:3px 0;border-top:1px solid var(--rule)}table.gst td:not(:first-child){text-align:center}
+table.gst input{width:18px;height:18px;accent-color:var(--ink)}
+.hint{font-size:12px;line-height:16px;color:var(--ink-muted);margin:4px 0 0}
+main{padding:0 0 40px}
+main section{padding:var(--space-6) max(3vw,16px);border-bottom:1px solid var(--line)}#charts,#opt{border-bottom:0!important}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--rule)}}
+</style>
+<div class="wrap">
+<aside id="inputs" aria-label="Inputs">
+ <details open id="g-data"><summary>Data generation (day-in-the-life)</summary>
+  <div class="row presets" id="presets" role="group" aria-label="DIL presets">
+   <button data-p="light">Light</button><button data-p="typ" aria-pressed="true">Typical</button><button data-p="heavy">Heavy</button><button data-p="xheavy">Very heavy</button>
+  </div>
+  <div class="ctl"><label for="imgRate">Payload rate while imaging</label><output for="imgRate"></output><input type="range" id="imgRate" min="0.2" max="6" step="0.1" value="1.2" data-u="Gbps"></div>
+  <div class="ctl"><label for="imgCap">Max imaging time per orbit</label><output></output><input type="range" id="imgCap" min="2" max="30" step="1" value="10" data-u="min"></div>
+  <div class="ctl"><label for="tasking">Tasking (share of eligible land imaged)</label><output></output><input type="range" id="tasking" min="10" max="100" step="5" value="70" data-u="%"></div>
+  <div class="ctl"><label for="sunEl">Min sun elevation for imaging</label><output></output><input type="range" id="sunEl" min="0" max="40" step="1" value="10" data-u="°"></div>
+  <div class="ctl"><label for="latMax">Imaging latitude limit (north)</label><output></output><input type="range" id="latMax" min="40" max="85" step="1" value="80" data-u="°N"></div>
+  <div class="ctl"><label for="latMin">Imaging latitude limit (south)</label><output></output><input type="range" id="latMin" min="-85" max="-20" step="1" value="-60" data-u="°"></div>
+  <label class="chk"><input type="checkbox" id="landOnly" checked> Image land only</label>
+  <div class="readout" id="genRead">…</div>
+ </details>
+ <details open id="g-links"><summary>Links and storage</summary>
+  <div class="ctl"><label for="dlRate">X-band / relay-to-ground rate</label><output></output><input type="range" id="dlRate" min="0.2" max="4" step="0.1" value="1" data-u="Gbps"></div>
+  <div class="ctl"><label for="islRate">Optical ISL rate</label><output></output><input type="range" id="islRate" min="0.5" max="10" step="0.5" value="2.5" data-u="Gbps"></div>
+  <div class="ctl"><label for="islRange">Max ISL range at that rate</label><output></output><input type="range" id="islRange" min="2000" max="50000" step="500" value="5500" data-u="km"></div>
+  <div class="row presets" id="rngPresets" role="group" aria-label="ISL terminal class"><button data-r="5500" aria-pressed="true">OCT 70 mm · 5,500 km</button><button data-r="15000">MEO-class · 15,000 km</button><button data-r="45000">GEO-class · 45,000 km</button></div>
+  <div class="ctl"><label for="nTerm">ISL terminals per relay</label><output></output><input type="range" id="nTerm" min="1" max="3" step="1" value="1" data-u=""></div>
+  <div class="ctl"><label for="eoStore">EO onboard storage (per sat)</label><output></output><input type="range" id="eoStore" min="64" max="4000" step="16" value="512" data-u="GB"></div>
+  <div class="ctl"><label for="relayStore">Relay storage (per relay)</label><output></output><input type="range" id="relayStore" min="128" max="8000" step="64" value="1024" data-u="GB"></div>
+  <div class="ctl"><label for="setupOpt">Optical link acquisition time</label><output></output><input type="range" id="setupOpt" min="0" max="180" step="5" value="60" data-u="s"></div>
+  <div class="ctl"><label for="setupRF">RF contact setup time</label><output></output><input type="range" id="setupRF" min="0" max="120" step="5" value="30" data-u="s"></div>
+  <label class="chk"><input type="checkbox" id="rrOn" checked> Relay-to-relay crosslink (when in range)</label>
+ </details>
+ <details open id="g-gs"><summary>Ground segment</summary>
+  <table class="gst"><thead><tr><th>Site</th><th>EO X-band</th><th>Relay gateway</th></tr></thead><tbody id="gsBody"></tbody></table>
+  <div class="ctl"><label for="nAnt">X-band antennas per site</label><output></output><input type="range" id="nAnt" min="1" max="3" step="1" value="1" data-u=""></div>
+  <div class="ctl"><label for="elMask">Elevation mask</label><output></output><input type="range" id="elMask" min="0" max="20" step="1" value="5" data-u="°"></div>
+  <p class="hint" id="gwHint">Gateways have one antenna per relay.</p>
+ </details>
+ <details open id="g-relay"><summary>Relay constellation</summary>
+  <div class="ctl"><label for="nRelay">Relay satellites</label><output></output><input type="range" id="nRelay" min="1" max="8" step="1" value="2" data-u=""></div>
+  <label class="chk"><input type="checkbox" id="dualPol" checked> Dual-polarization relay downlink (2× ground rate)</label>
+  <p class="hint" id="nRelHint">Relays share one orbit, equally spaced. Changing the count re-runs the optimizer.</p>
+  <div class="ctl"><label for="objSel">Optimize for</label><span></span>
+   <select id="objSel" style="grid-column:1/-1"><option value="lat-oisl">Mean latency, relay-only path</option><option value="lat-hyb">Mean latency, hybrid</option><option value="w60-oisl">Share delivered within 1 h, relay-only</option><option value="p90-oisl">P90 latency, relay-only</option><option value="del-oisl">Volume delivered, relay-only</option></select></div>
+  <div class="row"><button class="pri" id="optBtn">Re-optimize relay orbit</button><span id="optProg" class="mut num" style="font-size:13px"></span></div>
+  <p class="hint" id="optStale"></p>
+  <div class="ctl"><label for="fam">Orbit family</label><span></span>
+   <select id="fam" style="grid-column:1/-1"><option value="sso">Sun-synchronous (1 plane, equally spaced)</option><option value="eq">Equatorial (equally spaced)</option><option value="geo">Geostationary (evenly spaced slots)</option></select></div>
+  <div class="ctl fam-sso fam-eq"><label for="rAlt">Relay altitude</label><output></output><input type="range" id="rAlt" min="600" max="20000" step="50" value="1500" data-u="km"></div>
+  <div class="ctl fam-sso"><label for="rdL">LTAN offset from EO plane</label><output></output><input type="range" id="rdL" min="0" max="23.75" step="0.25" value="11.25" data-u="h"></div>
+  <div class="ctl fam-sso fam-eq"><label for="rPh">Relay phase at epoch</label><output></output><input type="range" id="rPh" min="0" max="175" step="5" value="135" data-u="°"></div>
+  <div class="ctl fam-geo"><label for="rL1">First GEO slot longitude</label><output></output><input type="range" id="rL1" min="-180" max="180" step="2.5" value="20" data-u="°E"></div>
+  <div class="ctl fam-geo" id="spCtl"><label for="rSp">GEO slot spacing</label><output></output><input type="range" id="rSp" min="10" max="180" step="2.5" value="60" data-u="°"></div>
+  <div class="readout" id="relayRead">…</div>
+ </details>
+ <details id="g-sim"><summary>EO orbit and simulation</summary>
+  <div class="ctl"><label for="eoAlt">EO altitude</label><output></output><input type="range" id="eoAlt" min="450" max="800" step="10" value="550" data-u="km"></div>
+  <div class="ctl"><label for="ltdn">LTDN</label><output></output><input type="range" id="ltdn" min="6" max="18" step="0.25" value="10.5" data-u="h"></div>
+  <div class="ctl"><label for="season">Season</label><span></span><select id="season" style="grid-column:1/-1"><option value="mar">March equinox</option><option value="jun">June solstice</option><option value="sep">September equinox</option><option value="dec">December solstice</option></select></div>
+  <div class="ctl"><label for="days">Days scored</label><output></output><input type="range" id="days" min="1" max="3" step="1" value="2" data-u="d"></div>
+  <p class="hint">A 12 h tail is added after the scored days so late data can still drain. 30 s time step.</p>
+ </details>
+ <div class="row" style="margin-top:14px"><button id="resetBtn">Reset all</button><button id="copyBtn">Copy results (CSV)</button><span id="copyMsg" class="mut" style="font-size:13px"></span></div>
+</aside>
+
+<main>
+<style>
+table.kpi{width:100%;border-collapse:collapse;font-size:15px}
+table.kpi th{text-align:right;font-weight:600;padding:6px 8px;border-bottom:2px solid var(--ink);white-space:nowrap}
+table.kpi th:first-child{text-align:left}
+table.kpi td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--font-mono);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.kpi td:first-child{text-align:left;white-space:normal;color:var(--ink-muted);font-family:var(--font-sans)}
+table.kpi td.best{font-weight:500;background:var(--surface-raised)}table.kpi td.fault{color:var(--orbit-ink)}
+.key{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+.k1{background:var(--s1)}.k2{background:var(--s2)}.k3{background:var(--s3)}
+.lede{max-width:75ch;margin:0 0 12px}
+@media(max-width:600px){table.kpi{font-size:13px}table.kpi th,table.kpi td{padding:6px 4px}}
+</style>
+<section id="kpis" aria-labelledby="kh">
+ <h2 id="kh">Scenario results</h2>
+ <p class="lede mut" id="kpiNote">Latency is time from imaging to arrival on the ground, weighted by data volume, for data generated in the scored days.</p>
+ <div class="scroll"><table class="kpi" id="kpiTable"></table></div>
+</section>
+
+<style>
+.vizbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 10px}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-sm);overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:36px;font-weight:500}.seg button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
+#plate{aspect-ratio:2/1;width:100%;min-height:0;background:var(--surface-raised);border-radius:var(--radius-md);overflow:hidden;touch-action:none}
+#plate.globe{aspect-ratio:auto;height:min(68vh,560px)}
+.scrub{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px}
+.scrub input{width:100%;accent-color:var(--ink);height:28px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:6px}
+</style>
+<section id="viz" aria-labelledby="vh">
+ <h2 id="vh">Where the data goes</h2>
+ <div class="vizbar">
+  <div class="seg" role="group" aria-label="View"><button id="vMap" aria-pressed="true">Ground track</button><button id="vGlobe" aria-pressed="false">Orbit globe</button></div>
+  <div class="seg" role="group" aria-label="Scenario shown" id="scnSeg"><button data-s="gs" aria-pressed="false">GS only</button><button data-s="oisl" aria-pressed="false">OISL only</button><button data-s="hyb" aria-pressed="true">Hybrid</button></div>
+ </div>
+ <div class="fig" id="plate"><canvas id="cv" role="img" aria-label="Animated map of satellites, ground stations and active links"></canvas></div>
+ <div class="scrub"><button id="playBtn" aria-label="Play">Play</button><input type="range" id="tSlider" min="0" max="100" value="0" aria-label="Simulation time"><span id="tLabel" class="num" style="font-size:14px">Day 1 00:00 UTC</span></div>
+ <div class="row" style="margin-top:6px;font-size:13px"><label for="speed" class="mut">Speed</label><select id="speed"><option value="300">5 min/s</option><option value="1200" selected>20 min/s</option><option value="3600">1 h/s</option></select><span id="nowState" class="mut"></span></div>
+ <div class="legend"><span><b style="background:var(--ink)"></b>EO satellite (ring = imaging)</span><span><b style="background:var(--ink);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--orbit)"></b>Relay, on its orbit (red)</span><span><i style="border-color:var(--s1)"></i>X-band link</span><span><i style="border-color:var(--s2);border-top-style:dashed"></i>Optical ISL</span><span><i style="border-color:var(--acc)"></i>Relay to gateway (Ka)</span><span><i style="border-color:var(--mut);border-top-style:dotted"></i>Relay crosslink</span></div>
+</section>
+
+<section id="tl" aria-labelledby="th">
+ <h2 id="th">Contact timeline</h2>
+ <p class="lede mut">Imaging and downlink activity for the scenario shown above. Relay rows show gateway contact (top) and crosslink forwarding (bottom). Click to move the clock.</p>
+ <div class="fig" id="ganttFig" style="min-height:190px"><svg id="gantt"></svg></div>
+ <div class="legend"><span><b style="background:var(--mut);border-radius:2px"></b>Imaging</span><span><b style="background:var(--s1);border-radius:2px"></b>X-band contact</span><span><b style="background:var(--s2);border-radius:2px"></b>ISL contact</span><span><b style="background:var(--acc);border-radius:2px"></b>Relay gateway contact</span><span><b style="background:var(--panel);border:1px solid var(--rule);border-radius:2px"></b>Unscored tail</span></div>
+</section>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px 28px}
+.chart h3{font-size:20px;line-height:26px;margin:0 0 2px;font-weight:600}
+.chart p{margin:0 0 6px;font-size:13px;color:var(--mut)}
+.chart .fig{min-height:230px}
+.grid{stroke:var(--line);stroke-width:1}.tk{fill:var(--ink-muted);font-size:12px;font-family:var(--font-mono)}.shade{fill:var(--surface-raised)}
+.xh{stroke:var(--mut);stroke-width:1}
+#tip{position:fixed;pointer-events:none;background:var(--surface);box-shadow:var(--shadow-overlay);border-radius:var(--radius-md);padding:7px 9px;font-size:12.5px;z-index:10;display:none;max-width:260px}
+#tip .tr{display:flex;gap:8px;align-items:center;white-space:nowrap}#tip strong{font-family:var(--font-mono);font-weight:500;font-variant-numeric:tabular-nums}
+</style>
+<section id="charts" aria-labelledby="ch">
+ <h2 id="ch">How the three cases behave over time</h2>
+ <div class="legend" style="margin-bottom:12px"><span><i style="border-color:var(--s1)"></i>GS only</span><span><i style="border-color:var(--s2)"></i>OISL only</span><span><i style="border-color:var(--s3)"></i>Hybrid (OISL + GS)</span><span><i style="border-color:var(--mut);border-top-style:dashed"></i>Generated</span><span><b style="background:var(--panel);border:1px solid var(--rule);border-radius:2px"></b>Unscored drain tail</span></div>
+ <div class="charts">
+  <div class="chart"><h3>Data waiting on the EO satellites</h3><p>Sum of all 3 satellites' onboard backlog, GB</p><div class="fig" id="cStore"><svg></svg></div></div>
+  <div class="chart"><h3>Data waiting on the relays</h3><p>Sum of both relays' buffers, GB</p><div class="fig" id="cRelay"><svg></svg></div></div>
+  <div class="chart"><h3>Data on the ground</h3><p>Cumulative volume delivered vs generated, TB</p><div class="fig" id="cCum"><svg></svg></div></div>
+  <div class="chart"><h3>Latency distribution</h3><p>Share of scored data delivered within a given time</p><div class="fig" id="cCdf"><svg></svg></div></div>
+ </div>
+</section>
+
+<style>
+.optgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+@media(max-width:1100px){.optgrid{grid-template-columns:minmax(0,1fr)}}
+table.fam{width:100%;border-collapse:collapse;font-size:14px}
+table.fam th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:6px}
+table.fam td{padding:7px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.fam td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.fam tr.sel td{background:var(--surface-raised)}table.fam td.n{font-family:var(--font-mono);font-size:14px}
+table.fam button{font-size:13px;min-height:30px;padding:2px 10px}
+.hmkey{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.hmkey span.bar{width:140px;height:10px;border-radius:2px;background:linear-gradient(90deg,color-mix(in oklab,var(--nominal) 10%,var(--surface)),var(--nominal))}
+</style>
+<div class="dividerRoot" style="padding:var(--space-6) max(3vw,16px) 0"></div>
+<section id="opt" aria-labelledby="oh">
+ <h2 id="oh">Choosing the relay orbit</h2>
+ <p class="lede" id="optWhy">The optimizer searches orbits whose geometry stays fixed relative to the 10:30 SSO all year: other sun-synchronous planes at any altitude and local time, equatorial orbits, and geostationary slots. Each candidate is flown through the same day-in-the-life and scored.</p>
+ <div class="optgrid">
+  <div><h3 style="font-size:20px;line-height:26px;margin:0 0 6px">Best candidate in each family</h3><div class="scroll"><table class="fam" id="famTable"></table></div><p class="hint" id="optFoot"></p></div>
+  <div><h3 style="font-size:20px;line-height:26px;margin:0 0 6px">Sun-synchronous search grid</h3><p class="hint" style="margin:0 0 6px">Objective score for each altitude and LTAN offset (relay phase 0°). Hover for values; click to fly that orbit.</p>
+   <div class="fig" id="hmFig" style="min-height:260px"><svg id="hm"></svg></div>
+   <div class="hmkey">Worse<span class="bar"></span>Better<span id="hmSel"></span></div></div>
+ </div>
+</section>
+
+<style>
+#method details{margin:6px 0}#method summary{cursor:pointer;font-weight:600}
+#method ul{margin:6px 0;padding-left:20px;max-width:85ch}#method li{margin:3px 0}
+</style>
+<div class="dividerRoot" style="padding:var(--space-6) max(3vw,16px) 0"></div>
+<section id="method" aria-labelledby="mh">
+ <h2 id="mh">Method and assumptions</h2>
+ <details open><summary>Orbits and geometry</summary><ul>
+  <li>EO: 3 satellites in one sun-synchronous plane, phased 120°, circular, inclination set from J2 for the chosen altitude (97.6° at 550 km). LTDN 10:30 means LTAN 22:30.</li>
+  <li>Frame: rotates with the mean Sun, so sun-synchronous planes stay fixed and the Earth turns once per solar day. Season sets the Sun's declination, which changes which latitudes are lit.</li>
+  <li>Ground visibility uses a spherical Earth and the elevation mask. An ISL needs line of sight that clears 100 km above the surface, and a range within the terminal's limit.</li>
+  <li>Relay families are limited to orbits whose geometry relative to the EO plane is the same every season: sun-synchronous (any LTAN, any altitude up to about 5,900 km), equatorial, and geostationary. A polar non-SSO relay plane would drift against the EO plane, and its performance would change month to month.</li>
+ </ul></details>
+ <details><summary>Day-in-the-life (DIL)</summary><ul>
+  <li>A satellite images when its sub-satellite point is lit (Sun above the set elevation), over land (1° Natural Earth mask), and inside the latitude limits, until it reaches the per-orbit imaging cap. The cap resets at each ascending node, which is on the night side.</li>
+  <li>Data volume per imaging second = payload rate × tasking share. Tasking stands for not imaging all eligible land.</li>
+  <li>Onboard storage is first-in first-out. Data that arrives when storage is full is lost and reported.</li>
+ </ul></details>
+ <details><summary>Link scheduling</summary><ul>
+  <li>X-band: each site has the set number of antennas. A pass stays booked while it is visible. New passes go to the satellite holding the most data. Each new contact loses the setup time.</li>
+  <li>OISL: each EO satellite has 1 optical terminal, and each relay has the set number. A link holds while it is feasible. New links go to the fullest EO satellite, choosing the relay that has ground contact, or else more free buffer. Each new link loses the acquisition time. ISL throughput is cut when the relay buffer is full.</li>
+  <li>Relays downlink whenever any gateway sees them, at the ground rate, or twice it with dual polarization (two orthogonal polarizations on the same band, assuming the gateway has a dual-pol feed and the link budget supports both channels). With the crosslink on, a relay with no gateway in view forwards to a relay in range that has one, at the ISL rate. Each relay has one crosslink per time step.</li>
+  <li>Hybrid: an EO satellite can use X-band and its ISL at the same time. Both draw from the same FIFO buffer.</li>
+ </ul></details>
+ <details><summary>Scoring and optimizer</summary><ul>
+  <li>Only data generated during the scored days counts. A 12 h tail follows so late data can drain. Data still on board at the end counts as undelivered.</li>
+  <li>The optimizer runs a coarse grid first: 9 altitudes × 24 LTAN offsets for SSO, 7 equatorial altitudes, and GEO slot sets (first-slot longitude × spacing) when the ISL range reaches GEO. With more than 1 relay, the satellites share one plane (or the GEO arc), equally spaced. It then refines the best candidate in each family (altitude, LTAN offset ±45 min, phase). Each candidate is flown for 1.5 days at a 60 s step.</li>
+  <li>Mean-latency objectives penalize undelivered data at its age plus 6 h, and lost data at 24 h, so an orbit cannot win by delivering little.</li>
+  <li>Default ISL range of 5,500 km follows a 70 mm-aperture, SDA OCT v3-class 2.5 Gbps terminal. The GEO-class preset matches EDRS-style laser terminals.</li>
+ </ul></details>
+</section>
+</main>
+</div>
+<style>
+footer{border-top:1px solid var(--line)}
+.footIn{display:flex;align-items:center;gap:var(--space-4);padding:var(--space-5) max(4vw,16px);font-size:12px;line-height:16px;color:var(--ink-muted);flex-wrap:wrap}
+</style>
+<footer>
+ <div id="gtRoot" aria-hidden="true"></div>
+ <div class="footIn"><span id="symRoot" style="color:var(--ink);display:flex"></span><span>voidlabs · OISL downlink trade study · model results, not mission data</span><span style="margin-left:auto">© 2026 voidlabs. All rights reserved.</span></div>
+</footer>
+<div id="tip" role="tooltip"></div>
+<script>
+const LANDMASK="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg/wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/v8/AOD//z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+///D/////5//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAH/j/+//////8PAAAAgB0AAHgAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAOD//wP8//////8BAACAfx4AAAAAAAAAAP4AAAAAAAAAAAAAAAAAAAAAAAA4+I73//n///////8AAAAAfwAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAOAQACDwP4D///////8BAAAAPAQAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAADzAgPP5H8D//////38AAAAAAAAAAAAA4AEAAAD+DwAAAAAAAAAAAAAAAAAAAIC/g7PfBwAA/v////8AAAAAAAAAAADgBwAAwP//PwAA4B8AAAAAAAAAAAAAAAAMAAD8AgAA+P////8AAAAAAAAAAABwAAAA/P//AwAAAAAAAAAAAAAAAAAAAP8Ahvc5OwAA8P///38AAAAAAAAAAAAcAADg////34cHAAcAAAAAAAAAAAAAgN9/xzf8RwAA4P///z8AAAAAAAAAAAAPAB7g//////8fgB8AAAAAAT4AAAAAAO//B3f8/wsA4P///z8AAAAAAAAAAAAPAG////////8f2f8HAAAAAAD4HwAAAAD8H/D4/38A4P///xMAAAAAAPAHAAAAgN//////////////DwAAAAD+///h/4//H+/Bg/8BwP7//w8AAAAAwP8fAAAAj9///////////////88//v//////////////////////////////DwAA/P8cgEEAAAAAAAAAAAAAAAAA8P//////////////////////////////AwAA4AwAAGAAAAAAAAAAAAAAAAAAIP7/////////////////////////////AQBg4AAAABAAAAAAAAAAAAAAAAAAAf//////////////////////////////AByADwAAAAAAAAAAAAAAAAAAAAAAQID4///////////Pw/0DAP8HAMAfAACA//F//v////////////////////8/AAP4///////////BBPAHAP4HAAAAAADg//z///////////////////////9/AID///////////8AQ8ABAPwBAAAAAAD8P/7///////////////////////9fAMD//////////z8AwA8AAPgBAAAAAAD+H/7/////////////////////Of8BAID///z//////z8AwD8AAMABAAAAAAD+P/z///////////////////9/wH8AAAD8MwD//////x8AwH8MAAAAAAAAAAD+P2D///////////////////95cAAAAACAAwD8/////38AwP8eAAAAAAAAgAGcH/D//////////////////wEAOAAAAADADgDA/////38AgP8/AAAAAAAAwANAH/T//////////////////wAAfgAAAAAwAAAA//////8PgP8/AAAAAAAAwAFwD/7/////////////////PwAAfwAAAAAGAAAA//////8/wP//AAAAAAAAwAOwA/7/////////////////DwCAPwAAAIAAAAAA/v//////8///BwAAAAAAOAcgcP//////////////////HwAAHwAAAAAAAACA+P//////4///DwAAAAAAOA74/////////////////////wUADwAAAAAAAAAA8P//////4///DwAAAAAAGD///////////////////////wUAAwAAAAAAAAAA8P//////7///FwAAAAAAAB///////////////////////wUAAgAAAAAAAAAA0P//////////CAAAAAAAgOH//////////////////////w0AAAAAAAAAAAAAYP////////8xLAAAAAAAAPz//////////////////////wwAAAAAAAAAAAAAAP7//////38HfgAAAAAAgP///////////////////////wQAAAAAAAAAAAAAAP3///////8HUAAAAAAAAP7/////////////////////fwQAAAAAAAAAAAAAAP////////+XAAAAAAAAAPz///93/D/+////////////PwwAAAAAAAAAAAAAAP////////9/AAAAAAAAAPj//f9j/g/+////////////HwAAAAAAAAAAAAAAAP////////8MAAAAAAAAAPj/+P8B/Mf/////////////DwQAAAAAAAAAAAAAAP///////z8AAAAAAAAAcPzH8/8A8I//////////////Bx4AAAAAAAAAAAAAAP///////x8AAAAAAAAA+H+Aw/8AwA/+//////////9/AA8AAAAAAAAAAAAAAP///////x8AAAAAAAAA+D8Aj//w4R/8//////////8/AAAAAAAAAAAAAAAAAP///////wMAAAAAAAAA+B8wuE/+/z/+/////////98fAAMAAAAAAAAAAAAAAP///////wMAAAAAAAAA+A8wEMf//x/+/////////0cOAAMAAAAAAAAAAAAAAP7//////wEAAAAAAAAA+A8AAI7//x/8/////////wMOAAEAAAAAAAAAAAAAAP7//////wAAAAAAAAAA+AcABob//z/8/////////zccwAEAAAAAAAAAAAAAAPz//////wAAAAAAAAAAQOB/AAQ2/////////////x8c8AEAAAAAAAAAAAAAAPj//////wAAAAAAAAAAQPx/AAAA/////////////w8Y/gEAAAAAAAAAAAAAAPD/////fwAAAAAAAAAA4P8/AAAA/////////////w+EGwAAAAAAAAAAAAAAAMD/////HwAAAAAAAAAA8P9/AACA/////////////x/AAwAAAAAAAAAAAAAAAID/////DwAAAAAAAAAA+P//BwaA/////////////x/AAAAAAAAAAAAAAAAAAID9////BwAAAAAAAAAA/P//D3+E/////////////z9AAAAAAAAAAAAAAAAAAAD5////BwAAAAAAAAAA/P//f////////////////x8AAAAAAAAAAAAAAAAAAADy/x8GBgAAAAAAAAAA/P/////v/8///////////z8AAAAAAAAAAAAAAAAAAAD0/w8ABgAAAAAAAAAA/v////+//4///////////z8AAAAAAAAAAAAAAAAAAADu/wcADgAAAAAAAACA//////8f/x/+/////////x8AAAAAAAAAAAAAAAAAAACI/wcALAAAAAAAAADA//////8//z/g/////////w8AAAAAAAAAAAAAAAAAAACQ/wcACAAAAAAAAADg//////9//r+A/////////wcAAAAAAAAAAAAAAAAAAAAQ/wMAAAAAAAAAAADg//////9//n8cgP///////ycAAAAAAAAAAAAAAAAAAAAA/gMAAAAAAAAAAADw////////+P9/AP///////xEAAAAAAAAAAAAAAAAAAAAA/AMAHQAAAAAAAADw////////+P//APz/f///fxAAAAAAAAAAAAAAAAAAAAAA+AcAYAAAAAAAAAD4////////+f9/APz/B///BgAAAAAAAAAAAAAAAAAAAAAA/AccgAEAAAAAAADw////////8f9/AOD/B/5/AAAAAAAAAAAAAAAAAQAAAAAA+A8eADgAAAAAAADw////////4f8/AOD/Afw/BgAAAAAAAAAAAAAAAAAAAAAA8J8PAPwCAAAAAADw////////4/8fAOD/APw/AgAAAAAAAAAAAAAAAAAAAAAAgP8PAAAAAAAAAADw////////x/8HAOB/APx/ADAAAAAAAAAAAAAAAAAAAAAAAP4PAAAAAAAAAAD4////////h/8BAOA/APz/ADAAAAAAAAAAAAAAAAAAAAAAAID/AAAAAAAAAAD4////////j/8AAMAPAMD/ATAAAAAAAAAAAAAAAAAAAAAAAAD/AQAAAAAAAAD4////////nx8AAMAPAMD/ATAAAAAAAAAAAAAAAAAAAAAAAAD8AAAAAAAAAAD4////////vwcAAIAPAMD/AcAAAAAAAAAAAAAAAAAAAAAAAADgAQAAAAAAAAD4////////fwAAAIAPAMD8AQABAAAAAAAAAAAAAAAAAAAAAADAAAgAAAAAAADw////////f2AAAAAPAID4AUACAAAAAAAAAAAAAAAAAAAAAADAAe9zAAAAAADg/////////34AAAAPAEBwAAgAAAAAAAAAAAAAAAAAAAAAAAAAE+9/AAAAAADA/////////38AAAAXAEAgAAQCAAAAAAAAAAAAAAAAAAAAAAAAz///AAAAAACA/////////z8AAAASAMAAAIACAAAAAAAAAAAAAAAAAAAAAAAAyP//AQAAAACA/////////z8AAAAwAIAAAEAHAAAAAAAAAAAAAAAAAAAAAAAAgP//AwAAAAAA/v///////x8AAAAwAAADAAMBAAAAAAAAAAAAAAAAAAAAAAAAwP//fwAAAAAA/A/+/////x8AAAAAAAAHAAcAAAAAAAAAAAAAAAAAAAAAAAAAgP///wAAAAAAEAD8/////w8AAAAAADAGwAcAAAAAAAAAAAAAAAAAAAAAAAAAgP///wEAAAAAAADA/////wcAAAAAAGAG4AEAAAAAAAAAAAAAAAAAAAAAAAAA4P///wEAAAAAAADA/////wMAAAAAAMAM+AMAAAAAAAAAAAAAAAAAAAAAAAAA4P///wMAAAAAAADg/////wEAAAAAAIAL/gMQAAAAAAAAAAAAAAAAAAAAAAAA8P///wMAAAAAAADg////fwAAAAAAAIAH/vMQAAAAAAAAAAAAAAAAAAAAAAAA8P///wcAAAAAAADg////PwAAAAAAAAAP/gMAAQAAAAAAAAAAAAAAAAAAAAAA+P///38AAAAAAADg////PwAAAAAAAAAO/DmAAwAAAAAAAAAAAAAAAAAAAAAA+P///38BAAAAAADA////HwAAAAAAAAA+/DkA8gAAAAAAAAAAAAAAAAAAAAAA8P////8fAAAAAACA////DwAAAAAAAAA8wChE/gcAAAAAAAAAAAAAAAAAAAAA+P////8/AAAAAACA////BwAAAAAAAAA4AEAA8B8AAAAAAAAAAAAAAAAAAAAA+P//////AQAAAAAA////BwAAAAAAAAAwAEAAxD8NAAAAAAAAAAAAAAAAAAAA+P//////AQAAAAAA////BwAAAAAAAADAAQAAxP+AAAAAAAAAAAAAAAAAAAAA8P//////AQAAAAAA/v//BwAAAAAAAACAHwAAwH8ABAAAAAAAAAAAAAAAAAAA4P//////AQAAAAAA/v//BwAAAAAAAAAAQFYEAMcAAAAAAAAAAAAAAAAAAAAA4P//////AAAAAAAA/v//DwAAAAAAAAAAAAgBAIABMAAAAAAAAAAAAAAAAAAAwP//////AAAAAAAA/v//DwAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAgP////9/AAAAAAAA/P//DwAAAAAAAAAAAAAAAQQAAAAAAAAAAAAAAAAAAAAAgP////8/AAAAAAAA/v//HyAAAAAAAAAAAACAHwQAAAAAAAAAAAAAAAAAAAAAAP////8fAAAAAAAA/v//HyAAAAAAAAAAAADADwwAAAAAAAAAAAAAAAAAAAAAAP////8fAAAAAAAA////HzAAAAAAAAAAAADsDxwAAAAAAAAAAAAAAAAAAAAAAP7///8fAAAAAAAA////DzgAAAAAAAAAAAD/DxwAAAAA//////////////////////////////////////////////////////////9/AAAAAAAAAAAAAAAAAOD///8fAAAAAAAA////Ax8AAAAAAAAAAMD//z4AAABAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA////AB8AAAAAAAAAAMD//z8AAAAAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA/v9/AB8AAAAAAAAAAOD//38AAAAAAAAAAAAAAAAAAAAAAMD///8PAAAAAAAA/v9/AB8AAAAAAAAAAPz///8BAAEAAAAAAAAAAAAAAAAAAMD///8HAAAAAAAA/P9/gA8AAAAAAAAAgP////8BAAIAAAAAAAAAAAAAAAAAAMD///8DAAAAAAAA/P//gA8AAAAAAAAAwP////8DAAAAAAAAAAAAAAAAAAAAAMD//38AAAAAAAAA/P9/AA8AAAAAAAAAwP////8HAAAAAAAAAAAAAAAAAAAAAOD//x8AAAAAAAAA+P9/AAcAAAAAAAAA4P////8PAAAAAAAAAAAAAAAAAAAAAOD//w8AAAAAAAAA+P8fAAIAAAAAAAAAwP////8fAAAAAAAAAAAAAAAAAAAAAOD//wcAAAAAAAAA+P8fAAAAAAAAAAAA4P////8fAAAAAAAAAAAAAAAAAAAAAOD//wcAAAAAAAAA+P8fAAAAAAAAAAAAwP////8fAAAAAAAAAAAAAAAAAAAAAOD//wcAAAAAAAAA8P8PAAAAAAAAAAAAgP////8/AAAAAAAAAAAAAAAAAAAAAOD//wMAAAAAAAAA4P8HAAAAAAAAAAAAgP////8fAAAAAAAAAAAAAAAAAAAAAPD//wMAAAAAAAAA4P8HAAAAAAAAAAAAgP////8fAAAAAAAAAAAAAAAAAAAAAPD//wEAAAAAAAAAwP8DAAAAAAAAAAAAAP////8fAAAAAAAAAAAAAAAAAAAAAOD//wAAAAAAAAAAwP8BAAAAAAAAAAAAAP8D/P8PAAAAAAAAAAAAAAAAAAAAAPD/fwAAAAAAAAAAwH8AAAAAAAAAAAAAgP8A2P8HAAAAAAAAAAAAAAAAAAAAAPD/OwAAAAAAAAAAgAEAAAAAAAAAAAAAAAcA6P8HAAAAAAAAAAAAAAAAAAAAAPj/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP8DAAACAAAAAAAAAAAAAAAAAPj/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8DAAAEAAAAAAAAAAAAAAAAAPz/BwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8DAAAIAAAAAAAAAAAAAAAAAPj/AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGgAAAA4AAAAAAAAAAAAAAAAAPg/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAPw/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAPwHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAALAAAAAAAAAAAAAAAAAPwfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAIADAAAAAAAAAAAAAAAAAPgHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAMABAAAAAAAAAAAAAAAAAPwHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAP4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAP4BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAP4DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6AAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAIAfAAAAAAAeeADADwAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAPD/AADA/////////z8AAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAgP///wH4//////////8DAAAAAAAAAAAAAAAAAAAAADAfAAAAAAAAAAAAAADw8////wP+////////////AwAAAAAAAAAAAAAAAAAAAHA/AAAAAAAAAAA8//P//////+D/////////////HwAAAAAAAAAAAAAAAAAAAP5+AAAAAAAA5v////////////D//////////////38AAAAAAAAAAAAAAAAAAAB+AAAAAACA/////////////////////////////38AAAAAAAAAYAYA4ON/OPh/AAAAAADw/////////////////////////////x8AAAAAAADwv/MXgP////8fAAAAAADw/////////////////////////////wMAAAAAAPz///////////8HAAAAAAD+/////////////////////////////wAAAAAAAPz//////////z8AAAAAAP///////////////////////////////wAAAADA/////////////wEAAAAA8P///////////////////////////////wAAAACH////////////PwAAAPgA/////////////////////////////////wcAAAAcgP//////////fwAAAP4BwP//////////////////////////////HwAAAAAAAP7//////////wf8wD8AwP//////////////////////////////DwAAAAAA/v////////////8HAAD4////////////////////////////////HwAAAAAA+P//////////////4f///////////////////////////////////wAAAAAA/P///////////////////////////////////////////////////x8A3x8AAP7/////////////////////////////////////////////fwAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+const LANDRINGS=[[-59.6,-80,-60.2,-81,-62.3,-80.9,-64.5,-80.9,-65.7,-80.6,-66.3,-80.3,-64,-80.3,-61.9,-80.4,-61.1,-80,-60.6,-79.6,-59.6,-80],[-159.2,-79.5,-161.1,-79.6,-162.4,-79.3,-163,-78.9,-163.7,-78.6,-163.1,-78.2,-161.2,-78.4,-160.2,-78.7,-159.5,-79],[-45.2,-78,-43.9,-78.5,-43.5,-79.1,-43.3,-80,-44.9,-80.3,-46.5,-80.6,-48.4,-80.8,-50.5,-81,-52.9,-81,-54.2,-80.6,-51.9,-79.9,-51,-79.6,-50.4,-79.2,-49.3,-78.5,-48.7,-78,-46.7,-77.8,-45.2,-78],[-121.2,-73.5,-119.9,-73.7,-118.7,-73.5,-119.3,-73.8,-120.2,-74.1,-121.6,-74,-122.6,-73.7,-121.2,-73.5],[-125.6,-73.5,-124,-73.9,-125.9,-73.7,-127.3,-73.5,-126.6,-73.2,-125.6,-73.5],[-99,-71.9,-97.9,-72.1,-96.8,-72,-96.2,-72.5,-97,-72.4,-98.2,-72.5,-99.4,-72.4,-100.8,-72.5,-101.8,-72.3,-102.3,-71.9,-101.7,-71.7,-100.4,-71.9,-99,-71.9],[-68.5,-71,-68.5,-71.8,-70,-72.3,-71.1,-72.5,-72.4,-72.5,-71.9,-72.1,-73.1,-72.2,-74.2,-72.4,-75,-72.1,-73.9,-71.3,-73.2,-71.2,-72.1,-71.2,-71.7,-70.3,-71.7,-69.5,-71.2,-69,-70.3,-68.9,-69.7,-69.3,-69.1,-70.1,-68.5,-71],[-180,-84.7,-179.1,-84.1,-177.3,-84.5,-176.5,-84.2,-175.9,-84.1,-174.4,-84.5,-173.1,-84.1,-170,-83.9,-169,-84.1,-167,-84.6,-164.2,-84.8,-161.9,-85.1,-158.1,-85.4,-155.2,-85.1,-150.9,-85.3,-148.5,-85.6,-145.9,-85.3,-143.1,-85,-146.8,-84.5,-150.1,-84.3,-150.9,-83.9,-153.6,-83.7,-153,-82.8,-152.9,-82,-154.5,-81.8,-155.3,-81.4,-156.8,-81.1,-154.4,-81.2,-152.1,-81,-150.6,-81.3,-148.9,-81,-147.2,-80.7,-146.4,-80.3,-148.1,-79.7,-149.5,-79.4,-151.6,-79.3,-153.4,-79.2,-155.3,-79.1,-156,-78.7,-157.3,-78.4,-158.1,-78,-158.4,-76.9,-157,-77.3,-155.3,-77.2,-153.7,-77.1,-152.9,-77.5,-151.3,-77.4,-150,-77.2,-148.7,-76.9,-147.6,-76.6,-146.1,-76.5,-146.5,-75.7,-144.9,-75.2,-144.3,-75.5,-142.8,-75.3,-141.6,-75.1,-140.2,-75.1,-138.9,-75,-137.5,-74.7,-136.4,-74.5,-135.2,-74.3,-134.4,-74.4,-133.7,-74.4,-132.3,-74.3,-130.9,-74.5,-129.6,-74.5,-128.2,-74.3,-126.9,-74.4,-125.4,-74.5,-124,-74.5,-122.6,-74.5,-121.1,-74.5,-119.7,-74.5,-118.7,-74.2,-117.5,-74,-116.2,-74.2,-115,-74.1,-113.9,-73.7,-113.3,-74,-112.3,-74.7,-111.3,-74.4,-110.1,-74.8,-108.7,-74.9,-107.6,-75.2,-106.1,-75.1,-104.9,-74.9,-103.4,-75,-102,-75.1,-100.6,-75.3,-100.1,-74.9,-100.8,-74.5,-101.3,-74.2,-102.5,-74.1,-103.1,-73.7,-103.7,-72.6,-102.9,-72.8,-101.6,-72.8,-100.3,-72.8,-99.1,-72.9,-98.1,-73.2,-96.3,-73.6,-95,-73.5,-93.7,-73.3,-92.4,-73.2,-91.4,-73.4,-90.1,-73.3,-89.2,-72.6,-88.4,-73,-87.3,-73.2,-86,-73.1,-85.2,-73.5,-83.9,-73.5,-82.7,-73.6,-81.5,-73.9,-80.7,-73.5,-79.3,-73.5,-77.9,-73.4,-76.9,-73.6,-76.2,-74,-74.9,-73.9,-73.9,-73.7,-72.8,-73.4,-71.6,-73.3,-70.2,-73.1,-68.9,-73,-68,-72.8,-67.4,-72.5,-67.3,-71.6,-67.9,-70.9,-68.5,-70.1,-68.4,-69.3,-67.6,-68.5,-67.6,-67.7,-67.3,-66.9,-66.7,-66.6,-66.1,-66.2,-65.4,-65.9,-64.6,-65.6,-63.6,-64.9,-63,-64.6,-62,-64.6,-61.4,-64.3,-60.7,-64.1,-59.9,-64,-59.2,-63.7,-58.6,-63.4,-57.8,-63.3,-57.2,-63.5,-58.6,-64.2,-59.8,-64.2,-60.6,-64.3,-61.3,-64.5,-62,-64.8,-62.6,-65.5,-62.1,-66.2,-62.8,-66.4,-63.7,-66.5,-64.3,-66.8,-64.9,-67.1,-65.5,-67.6,-65.3,-68.4,-64.8,-68.7,-64,-68.9,-63.2,-69.2,-62.6,-70,-61.8,-70.7,-61.4,-72,-61,-72.8,-60.8,-73.7,-61.4,-74.1,-62,-74.4,-63.3,-74.6,-64.4,-75.3,-65.9,-75.6,-67.2,-75.8,-68.4,-76,-69.8,-76.2,-70.6,-76.6,-72.2,-76.7,-74,-76.6,-75.6,-76.7,-77.2,-76.7,-75.4,-77.3,-74.3,-77.6,-73.7,-77.9,-74.8,-78.2,-76.5,-78.1,-77.9,-78.4,-78,-79.2,-76.8,-79.5,-75.4,-80.3,-73.2,-80.4,-71.4,-80.7,-70,-81,-68.2,-81.3,-65.7,-81.5,-63.3,-81.7,-61.6,-82,-59.7,-82.4,-58.7,-82.8,-58.2,-83.2,-57,-82.9,-55.4,-82.6,-53.6,-82.3,-51.5,-82,-49.8,-81.7,-47.3,-81.7,-44.8,-81.8,-42.8,-82.1,-42.2,-81.7,-40.8,-81.4,-38.2,-81.3,-36.3,-81.1,-34.4,-80.9,-32.3,-80.8,-30.1,-80.6,-28.6,-80.3,-29.3,-80,-29.7,-79.3,-31.6,-79.3,-33.7,-79.5,-35.6,-79.5,-35.8,-78.3,-33.9,-77.9,-32.2,-77.7,-31,-77.4,-29.8,-77.1,-28.9,-76.7,-27.5,-76.5,-26.2,-76.4,-25.5,-76.3,-23.9,-76.2,-22.5,-76.1,-21.2,-75.9,-20,-75.7,-18.9,-75.4,-17.5,-75.1,-16.6,-74.8,-15.7,-74.5,-16.5,-73.9,-15.4,-73.1,-14.4,-73,-13.3,-72.7,-12.3,-72.4,-11.5,-72,-11,-71.5,-10.3,-71.3,-9.1,-71.3,-7.4,-71.7,-6.9,-70.9,-5.8,-71,-4.3,-71.5,-3,-71.3,-1.8,-71.2,-0.7,-71.2,0.9,-71.3,1.9,-71.1,3,-71,4.1,-70.9,5.2,-70.6,6.3,-70.5,7.1,-70.2,7.7,-69.9,8.5,-70.1,9.5,-70,10.3,-70.5,10.8,-70.8,12,-70.6,13.4,-70,14.7,-70,15.9,-70,17,-69.9,18.2,-69.9,19.3,-69.9,20.4,-70,21.5,-70.1,22.6,-70.7,23.7,-70.5,24.8,-70.5,26,-70.5,27.1,-70.5,28.1,-70.3,29.2,-70.2,30,-69.9,31,-69.8,32,-69.7,32.8,-69.4,33.3,-68.8,33.9,-68.5,34.9,-68.7,36.2,-69.2,37.2,-69.2,37.9,-69.5,38.6,-69.8,39.7,-69.5,40.9,-68.9,42,-68.6,42.9,-68.5,44.1,-68.3,44.9,-68.1,45.7,-67.8,46.5,-67.6,47.4,-67.7,48.3,-67.4,49,-67.1,49.9,-67.1,50.8,-66.9,51.8,-66.2,52.6,-66.1,53.6,-65.9,54.5,-65.8,55.4,-65.9,56.4,-66,57.2,-66.2,58.1,-67,58.7,-67.3,59.9,-67.4,60.6,-67.7,61.4,-68,62.4,-68,63.2,-67.8,64.1,-67.4,65,-67.6,66,-67.7,66.9,-67.9,67.9,-67.9,68.9,-67.9,69.7,-69,69.6,-69.7,68.6,-69.9,67.8,-70.3,69.1,-70.7,68.4,-71.4,67.9,-71.9,68.7,-72.2,69.9,-72.3,71,-72.1,71.6,-71.7,72.5,-71,73.1,-70.7,73.9,-69.9,74.5,-69.8,75.6,-69.7,76.6,-69.6,77.6,-69.5,78.1,-69.1,79.1,-68.3,80.1,-68.1,80.9,-67.9,81.5,-67.5,82.8,-67.2,83.8,-67.3,84.7,-67.2,85.7,-67.1,86.8,-67.1,87.5,-66.9,88,-66.2,88.8,-67,89.7,-67.1,90.6,-67.2,91.6,-67.1,92.6,-67.2,93.5,-67.2,94.2,-67.1,95,-67.2,95.8,-67.4,96.7,-67.2,97.8,-67.2,98.7,-67.1,99.7,-67.2,100.4,-66.9,100.9,-66.6,101.6,-66.3,102.8,-65.6,103.5,-65.7,104.2,-66,104.9,-66.3,106.2,-66.9,107.2,-67,108.1,-67,109.2,-66.8,110.2,-66.7,111.1,-66.4,111.7,-66.1,112.9,-66.1,113.6,-65.9,114.4,-66.1,115.6,-66.7,116.7,-66.7,117.4,-66.9,118.6,-67.2,119.8,-67.3,120.9,-67.2,121.7,-66.9,122.3,-66.6,123.2,-66.5,124.1,-66.6,125.2,-66.7,126.1,-66.6,127,-66.6,127.9,-66.7,128.8,-66.8,129.7,-66.6,130.8,-66.4,131.8,-66.4,132.9,-66.4,133.9,-66.3,134.8,-66.2,135.1,-65.3,135.7,-65.6,136.2,-66.4,137.5,-67,138.6,-66.9,139.9,-66.9,140.8,-66.8,142.1,-66.8,143.1,-66.8,144.4,-66.8,145.5,-66.9,146.2,-67.2,146.6,-67.9,147.7,-68.1,148.8,-68.4,150.1,-68.6,151.5,-68.7,152.5,-68.9,153.6,-68.9,154.3,-68.6,155.2,-68.8,155.9,-69.1,156.8,-69.4,158,-69.5,159.2,-69.6,159.7,-70,160.8,-70.2,161.6,-70.6,162.7,-70.7,163.8,-70.7,164.9,-70.8,166.1,-70.8,167.3,-70.8,168.4,-71,169.5,-71.2,170.5,-71.4,171.2,-71.7,170.6,-72.4,170.1,-72.9,169.3,-73.7,168,-73.8,167.4,-74.2,166.1,-74.4,165,-75.1,164.2,-75.5,163.6,-76.2,163.5,-77.1,164.1,-77.5,164.7,-78.2,166.6,-78.3,165.2,-78.9,163.7,-79.1,161.8,-79.2,160.9,-79.7,160.3,-80.6,159.8,-80.9,161.1,-81.3,161.6,-81.7,162.5,-82.1,163.7,-82.4,165.1,-82.7,166.6,-83,168.9,-83.3,169.4,-83.8,172.3,-84,173.2,-84.4,176,-84.2,178.3,-84.5,-180,-84.7],[-67.8,-53.8,-66.5,-54.5,-65.1,-54.7,-65.5,-55.2,-66.5,-55.2,-67,-54.9,-68.1,-55.6,-69.2,-55.5,-70,-55.2,-71,-55.1,-72.3,-54.5,-73.3,-54,-74.7,-52.8,-73.8,-53,-72.4,-53.7,-71.1,-54.1,-70.6,-53.6,-70.3,-52.9,-69.3,-52.5,-68.6,-52.6,-68.3,-53.1,-67.8,-53.8],[-58.5,-51.1,-57.7,-51.5,-59.4,-52.2,-60.7,-52.3,-61.2,-51.8,-60,-51.3,-59.2,-51.5,-58.5,-51.1],[70.3,-49.7,68.7,-49.8,68.9,-48.8,69.6,-48.9,70.5,-49.1,70.3,-49.7],[145.4,-40.8,146.4,-41.1,147.7,-40.8,148.3,-40.9,148.4,-42.1,147.9,-43.2,146.9,-43.6,146,-43.5,145.4,-42.7,145.3,-42,144.7,-41.2,145.4,-40.8],[173,-40.9,174,-40.9,174.2,-41.8,173.2,-43,172.7,-43.4,173.1,-43.9,172.3,-43.9,171.5,-44.2,171.2,-44.9,170.6,-45.9,169.8,-46.4,168.4,-46.6,167.8,-46.3,166.7,-46.2,167,-45.1,168.3,-44.1,168.9,-43.9,169.7,-43.6,170.5,-43,171.1,-42.5,171.6,-41.8,172.1,-41,172.8,-40.5],[174.6,-36.2,175.3,-37.2,175.4,-36.5,176,-37.6,176.8,-37.9,177.4,-38,178,-37.6,178.3,-38.6,178,-39.2,177.2,-39.1,177,-39.9,176.5,-40.6,176,-41.3,175.2,-41.7,174.7,-41.3,175.2,-40.5,174.9,-39.9,173.8,-39.5,174.6,-38.8,174.7,-38,174.7,-37.4,174.3,-36.7,173.8,-36.1,173.1,-35.2,172.6,-34.5,173.6,-35,174.3,-35.3,174.6,-36.2],[167.1,-22.2,166.2,-22.1,165.5,-21.7,164.8,-21.1,164.2,-20.4,165,-20.5,165.8,-21.1,166.6,-21.7,167.1,-22.2],[178.4,-17.3,178.6,-18.2,177.9,-18.3,177.3,-17.7,178.1,-17.5],[-180,-16.6,179.4,-16.8,178.7,-17,179.1,-16.4,-180,-16.1],[167.8,-16.5,167.2,-16.2,167.8,-16.5],[167.1,-14.9,167.3,-15.7,166.7,-15.4,166.6,-14.6],[50.1,-13.6,50.2,-14.8,50.4,-15.7,49.7,-15.7,49.9,-16.5,49.5,-17.1,49.4,-18,49,-19.1,48.5,-20.5,47.9,-22.4,47.5,-23.8,47.1,-24.9,46.3,-25.2,45.4,-25.6,44.8,-25.3,44,-25,43.7,-23.6,43.3,-22.8,43.3,-22.1,43.4,-21.3,43.9,-20.8,44.4,-20.1,44.5,-19.4,44,-18.3,44,-17.4,44.3,-16.9,44.4,-16.2,45.5,-16,46.3,-15.8,46.9,-15.2,47.7,-14.6,47.9,-13.7,48.8,-13.1,48.9,-12.5,49.5,-12.5,50.1,-13.6],[143.6,-13.8,143.9,-14.5,144.6,-14.2,145.4,-15,145.5,-16.3,145.9,-16.9,146.2,-17.8,146.4,-19,147.5,-19.5,148.2,-20,148.8,-20.4,149.3,-21.3,149.7,-22.3,150.5,-22.6,150.9,-23.5,151.6,-24.1,152.1,-24.5,152.9,-25.3,153.1,-26.1,153.1,-27.3,153.6,-28.1,153.5,-29,153.1,-30.4,152.9,-31.6,152.4,-32.6,151.7,-33,151.3,-33.8,150.7,-35.2,150.3,-35.7,150.1,-36.4,149.9,-37.1,149.4,-37.8,148.3,-37.8,147.4,-38.2,146.3,-39,145.5,-38.6,144.9,-38.4,143.6,-38.8,142.7,-38.5,141.6,-38.3,140.6,-38,140,-37.4,139.8,-36.6,139.1,-35.7,138.1,-35.6,138.2,-34.4,137.7,-35.1,136.8,-35.3,137.4,-34.7,137.9,-33.6,137.8,-32.9,137,-33.8,136.4,-34.1,136,-34.9,135.2,-34.5,134.6,-33.2,134.1,-32.8,133,-32,132.3,-32,131.3,-31.5,129.5,-31.6,128.2,-31.9,127.1,-32.3,126.1,-32.2,125.1,-32.7,124.2,-33,123.7,-33.9,122.8,-33.9,122.2,-34,121.3,-33.8,120.6,-33.9,119.9,-34,119.3,-34.5,118.5,-34.7,117.3,-35,116.6,-35,115.6,-34.4,115,-33.6,115.7,-33.3,115.8,-32.2,115.7,-31.6,115.2,-30.6,115,-29.5,114.6,-28.8,114.2,-28.1,114,-27.3,113.5,-26.5,113.4,-25.6,114.2,-26.3,113.7,-25,113.4,-24.4,113.7,-23.6,113.7,-22.5,114.1,-21.8,114.2,-22.5,114.6,-21.8,115.5,-21.5,115.9,-21.1,116.7,-20.7,117.4,-20.7,118.2,-20.4,118.8,-20.3,119.8,-20,120.9,-19.7,121.4,-19.2,122.2,-18.2,122.3,-17.3,123,-16.4,123.4,-17.3,123.5,-16.6,124.3,-16.3,124.4,-15.6,124.9,-15.1,125.7,-14.5,126.1,-14.1,127.1,-13.8,127.8,-14.3,128.4,-14.9,129,-14.9,129.6,-15,129.9,-13.6,130.6,-12.5,131.2,-12.2,132.6,-12.1,131.8,-11.3,133,-11.4,133.6,-11.8,134.4,-12,135.3,-12.2,135.9,-12,136.5,-11.9,137,-12.4,136.3,-13.3,135.8,-14.2,135.4,-14.7,136.3,-15.6,137.1,-15.9,137.6,-16.2,138.3,-16.8,139.1,-17.1,140.2,-17.7,140.9,-17.4,141.3,-16.4,141.7,-15,141.6,-14.3,141.7,-12.9,141.9,-11.9,142.1,-11,142.8,-11.2,142.9,-11.8,143.2,-12.3,143.5,-12.8,143.6,-13.8],[162.1,-10.5,161.3,-10.2,161.9,-10.4],[120.7,-10.2,119,-9.6,119.9,-9.4,120.4,-9.7,120.7,-10.2],[160.9,-9.9,159.9,-9.8,160.4,-9.4,160.9,-9.9],[161.7,-9.6,160.8,-8.9,160.6,-8.3,161.3,-9.1,161.7,-9.6],[124.4,-10.1,123.6,-10.4,124,-9.3,125,-8.9,125.9,-8.4,126.6,-8.4,127.3,-8.4,125.9,-9.1,125.1,-9.4,124.4,-10.1],[117.9,-8.1,118.9,-8.3,118,-8.9,117.3,-9,117.1,-8.5,117.9,-8.1],[122.9,-8.1,121.3,-8.9,119.9,-8.8,120.7,-8.2,121.3,-8.5,122,-8.5,122.9,-8.1],[159.9,-8.3,159.1,-8.1,158.6,-7.8,159.6,-8],[157.5,-7.3,156.9,-7.2,156.5,-6.6,157.1,-7],[108.6,-6.8,110.5,-6.9,112.6,-6.9,113,-7.6,114.5,-7.8,115.7,-8.4,114.6,-8.8,113.5,-8.3,112.6,-8.4,111.5,-8.3,110.6,-8.1,109.4,-7.7,108.7,-7.6,106.5,-7.4,105.4,-6.9,106.1,-5.9,107.3,-6,108.1,-6.3,108.6,-6.8],[134.7,-6.2,134.2,-6.9,134.1,-6.1,134.5,-5.4,134.7,-6.2],[155.9,-6.8,155.2,-6.5,154.7,-5.9,154.5,-5.1,155.1,-5.6,155.5,-6.2,155.9,-6.8],[152,-5.5,151.3,-5.8,150.2,-6.3,148.9,-6,148.3,-5.7,149.3,-5.6,150,-5,150.8,-5.5,151.6,-4.8,152.1,-4.1,152.3,-4.9,152,-5.5],[127.2,-3.5,126.2,-3.6,127,-3.1],[130.5,-3.1,130.8,-3.9,130,-3.4,129.2,-3.4,127.9,-3.4,129.4,-2.8,130.5,-3.1],[153.1,-4.5,152.4,-3.8,151.4,-3,150.7,-2.7,151.5,-2.8,152.2,-3.2,153,-4],[134.1,-1.2,134.4,-2.8,135.5,-3.4,136.3,-2.3,137.4,-1.7,138.3,-1.7,139.2,-2.1,139.9,-2.4,141,-2.6,142.7,-3.3,144.6,-3.9,145.3,-4.4,145.8,-4.9,146,-5.5,147.6,-6.1,147,-6.7,147.2,-7.4,148.1,-8,148.7,-9.1,149.3,-9.5,150,-9.7,150.8,-10.3,150,-10.7,148.9,-10.3,147.9,-10.1,147.1,-9.5,146.6,-8.9,146,-8.1,144.7,-7.6,143.9,-7.9,143.3,-8.2,143.4,-9,142.6,-9.3,141,-9.1,140.1,-8.3,139.1,-8.1,137.6,-8.4,138,-7.6,138.7,-7.3,138.4,-6.2,137.9,-5.4,136,-4.5,135.2,-4.5,133.7,-3.5,133,-4.1,132.8,-3.3,132,-2.8,133.1,-2.5,133.8,-2.5,132.2,-2.2,131.8,-1.6,130.9,-1.4,130.5,-0.9,131.9,-0.7,132.4,-0.4,134,-0.8],[125.2,1.4,124.4,0.4,123.7,0.2,122.7,0.4,121.1,0.4,120.2,0.2,120,-0.5,120.9,-1.4,121.5,-1,123.3,-0.6,122.8,-0.9,122.4,-1.5,121.5,-1.9,122.5,-3.2,123.2,-4.7,123.2,-5.3,122.6,-5.6,122.7,-4.5,121.7,-4.9,121.6,-4.2,120.9,-3.6,121,-2.6,120.3,-2.9,120.4,-4.1,120.4,-5.5,119.8,-5.7,119.7,-4.5,119.5,-3.5,118.8,-2.8,119.2,-2.1,119.3,-1.4,119.8,0.2,120.9,1.3,121.7,1,122.9,0.9,124.1,0.9,125.1,1.6],[128.7,1.1,128.6,0.3,128,-0.3,128.4,-0.8,127.7,-0.3,127.4,1,127.6,1.8,128.6,1.5],[105.8,-5.9,104.7,-5.9,103.9,-5,102.6,-4.2,102.2,-3.6,101.4,-2.8,100.9,-2.1,100.1,-0.7,99.3,0.2,99,1,98.6,1.8,97.7,2.5,97.2,3.3,96.4,3.9,95.4,5,95.9,5.4,97.5,5.2,98.4,4.3,99.1,3.6,99.7,3.2,100.6,2.1,101.7,2.1,102.5,1.4,103.1,0.6,103.8,0.1,103.4,-0.7,104,-1.1,104.5,-1.8,104.9,-2.3,105.6,-2.4,106.1,-3.1,105.9,-4.3,105.8,-5.9],[117.9,1.8,119,0.9,117.8,0.8,117.5,0.1,117.5,-0.8,116.6,-1.5,116.5,-2.5,116.1,-4,114.9,-4.1,114.5,-3.5,113.8,-3.4,112.1,-3.5,111.7,-3,111,-3,110.2,-2.9,110.1,-1.6,109.1,-0.5,109,0.4,109.1,1.3,109.7,2,110.4,1.7,111.2,1.9,111.4,2.7,113,3.1,113.7,3.9,114.2,4.5,115.5,5.4,116.2,6.1,116.7,6.9,117.6,6.4,118.3,5.7,119.2,5.4,118.4,5,117.9,4.1,117.3,3.2,118,2.3],[126.4,8.4,126.5,7.8,126.2,6.3,125.8,7.3,125.4,6.8,125.7,6,124.2,6.2,123.9,6.9,123.6,7.8,122.8,7.5,122.1,6.9,122.3,8,122.9,8.3,123.5,8.7,124.6,8.5,125.5,9,125.4,9.8,126.2,9.3,126.4,8.4],[81.2,6.2,80.3,6,79.9,6.8,79.7,8.2,80.1,9.8,80.8,9.3,81.3,8.6,81.8,7.5,81.6,6.5],[-60.9,10.1,-61.8,10,-61.7,10.8,-60.9,10.9,-60.9,10.1],[124,10.3,123.3,9.3,122.4,9.7,122.8,10.3,122.9,10.9,123.3,10.3,124.1,11.2,124,10.3],[118.5,9.3,117.2,8.4,117.7,9.1,118.4,9.7,119,10.4,119.5,11.4,119.7,10.6,119,10,118.5,9.3],[121.9,11.9,122.5,11.6,123.1,11.6,122.6,10.7,122,10.4,122,11.4],[125.5,12.2,125.8,11,125,11.3,125.3,10.4,124.8,10.8,124.3,11.5,124.9,11.8,124.3,12.6,125.2,12.5],[121.5,13.1,121.3,12.2,120.8,12.7,120.3,13.5,121.2,13.4],[121.3,18.5,121.9,18.2,122.5,17.1,122.3,16.3,121.7,15.9,121.5,15.1,121.7,14.3,122.7,14.3,124,13.8,124.2,13,123.3,13,122.9,13.6,122,13.8,121.1,13.6,120.7,14.3,120.1,15,119.9,16.4,120.4,17.6,120.7,18.5,121.3,18.5],[-65.6,18.2,-66.6,18,-67.2,18.4,-66.3,18.5,-65.6,18.2],[-76.9,17.9,-77.8,17.9,-78.3,18.2,-77.8,18.5,-76.9,18.4,-76.2,17.9,-76.9,17.9],[-72.6,19.9,-71.7,19.7,-70.8,19.9,-70.2,19.6,-69.2,19.3,-68.3,18.6,-69.2,18.4,-70,18.4,-70.5,18.2,-71.4,17.6,-72.4,18.2,-73.5,18.2,-74.5,18.3,-73.4,18.5,-72.7,18.4,-72.8,19.1,-73.4,19.6,-72.6,19.9],[110.3,18.7,109.5,18.2,108.7,18.5,108.6,19.4,109.1,19.8,110.2,20.1,111,19.7,110.6,19.3,110.3,18.7],[-155.5,19.1,-156.1,19.7,-155.9,20.3,-155.2,20,-154.8,19.5,-155.5,19.1],[-156.1,20.6,-156.7,20.9,-156,20.8],[-157.7,21.3,-158.3,21.5,-157.7,21.3],[-79.7,22.8,-78.3,22.5,-77.1,21.7,-76.5,21.2,-75.6,21,-74.9,20.7,-74.2,20.3,-75,19.9,-75.6,19.9,-76.3,20,-77.8,19.9,-77.1,20.4,-78.1,20.7,-78.7,21.6,-80.2,21.8,-81.8,22.2,-82.8,22.7,-83.5,22.2,-84.1,21.9,-85,21.9,-84.4,22.2,-83.8,22.8,-82.5,23.1,-81.4,23.1,-80.6,23.1,-79.7,22.8],[-77.5,23.8,-78,24.3,-78.2,25.2,-77.5,24.3],[121.2,22.8,120.7,22,120.2,22.8,120.1,23.6,120.7,24.5,121.5,25.3,121.8,24.4,121.2,22.8],[-77.8,26.6,-78.9,26.4,-78.5,26.9,-77.8,26.8],[-77,26.6,-77.2,25.9,-77.3,26.5,-77.8,27,-77,26.6],[134.6,34.1,134.2,33.2,133.3,33.3,133,32.7,132.4,33,132.9,34.1,133.9,34.4,134.6,34.1],[34.6,35.7,33.9,35.2,33,34.6,32.3,35.1,32.9,35.4,33.7,35.4,34.6,35.7],[23.7,35.7,24.2,35.4,25,35.4,25.8,35.4,24.7,34.9,23.5,35.3],[15.5,38.2,15.2,37.4,15.1,36.6,14.3,37,12.4,37.6,13.7,38,14.8,38.1,15.5,38.2],[9.2,41.2,9.8,40.5,9.7,39.2,8.8,38.9,8.4,40.4,8.2,41,9.2,41.2],[141,37.1,140.6,36.3,140.3,35.1,139,34.7,137.2,34.6,135.8,33.5,135.1,33.8,135.1,34.6,133.3,34.4,132.2,33.9,131,33.9,132,33.1,131.3,31.5,130.7,31,130.2,31.4,130.4,32.3,129.8,32.6,129.4,33.3,130.4,33.6,130.9,34.2,131.9,34.8,132.6,35.4,134.6,35.7,135.7,35.5,136.7,37.3,137.4,36.8,138.9,37.8,139.4,38.2,140.1,39.4,139.9,40.6,140.3,41.2,141.4,41.4,141.9,40,141.9,39.2,141,38.2,141,37.1],[9.6,42.2,9.2,41.4,8.5,42.3,9.4,43,9.6,42.2],[143.9,44.2,144.6,44,145.3,44.4,145.5,43.3,144.1,43,143.2,42,141.6,42.7,141.1,41.6,140,41.6,139.8,42.6,140.3,43.3,141.4,43.4,141.7,44.8,142,45.6,143.1,44.5,143.9,44.2],[-63.7,46.5,-62.9,46.4,-62,46.4,-62.5,46,-64.1,46.4,-64,47],[-61.8,49.1,-63.6,49.4,-64.5,49.9,-62.9,49.7,-61.8,49.3],[-123.5,48.5,-125.7,48.8,-126.8,49.5,-128.1,50,-128.4,50.5,-127.3,50.6,-126.7,50.4,-125.8,50.3,-124.9,49.5,-123.9,49.1,-123.5,48.5],[-56.1,50.7,-56.8,49.8,-56.1,50.1,-55.5,49.9,-54.9,49.3,-53.5,49.2,-53.8,48.5,-53.1,48.7,-52.6,47.5,-53.1,46.7,-54.2,46.8,-54,47.6,-55.4,46.9,-56.3,47.6,-57.3,47.6,-59.3,47.6,-58.8,48.3,-58.4,49.1,-57.4,50.7,-56.7,51.3,-55.9,51.6,-56.1,50.7],[-132.7,54,-131.7,54.1,-132.1,53,-131.2,52.2,-132.2,52.6,-133.1,53.4,-133.2,54.2],[143.6,50.7,144.7,49,143.2,49.3,142.6,47.9,143.5,46.8,143.5,46.1,142.7,46.7,142.1,46,141.9,46.8,142,47.8,141.9,48.9,142.1,49.6,142.2,51,141.6,51.9,141.7,53.3,142.6,53.8,142.2,54.2,142.9,53.7,143.3,52.7,143.2,51.8,143.6,50.7],[-6.8,52.3,-8.6,51.7,-10,51.8,-9.2,52.9,-9.7,53.9,-8.3,54.7,-7.6,55.1,-6.7,55.2,-5.7,54.6,-6.2,53.9,-6,53.2,-6.8,52.3],[12.7,55.6,12.1,54.8,11,55.4,12.4,56.1],[-153,57.1,-154,56.7,-154.7,57.5,-153.8,57.8,-152.6,57.9,-153,57.1],[-3,58.6,-4.1,57.6,-3.1,57.7,-2,57.7,-2.2,56.9,-3.1,56,-2.1,55.9,-1.1,54.6,-0.4,54.5,0.2,53.3,1.7,52.7,1.6,52.1,1.4,51.3,0.5,50.8,-0.8,50.8,-2.5,50.5,-3.6,50.2,-4.5,50.3,-5.2,50,-4.3,51.2,-3.4,51.4,-5,51.6,-4.2,52.3,-4.8,52.8,-4.6,53.5,-3.1,53.4,-3.6,54.6,-4.8,54.8,-4.7,55.5,-5.6,55.3,-5.6,56.3,-6.2,56.8,-5.8,57.8,-5,58.6,-4.2,58.6,-3,58.6],[-165.6,59.9,-166.2,59.8,-166.8,59.9,-167.5,60.2,-166.5,60.4,-165.7,60.3],[-79.3,62.2,-79.7,61.6,-80.4,62,-79.5,62.4],[-81.9,62.7,-83.1,62.2,-83.8,62.2,-83.2,62.9,-81.9,62.9],[-171.7,63.8,-171.1,63.6,-170.5,63.7,-169.7,63.4,-168.7,63.3,-169.5,63,-170.3,63.2,-171.6,63.3],[-85.2,65.7,-84.5,65.4,-83.9,65.1,-82.8,64.8,-81.6,64.5,-80.8,64.1,-80.1,63.7,-81,63.4,-82.5,63.7,-83.1,64.1,-84.1,63.6,-85.5,63.1,-85.9,63.6,-87.2,63.5,-86.4,64,-86.2,64.8,-85.9,65.7,-85.2,65.7],[-14.5,66.5,-14.7,65.8,-13.6,65.1,-14.9,64.4,-17.8,63.7,-18.7,63.5,-20,63.6,-22.8,64,-21.8,64.4,-24,64.9,-22.2,65.1,-24.3,65.6,-23.7,66.3,-22.1,66.4,-20.6,65.7,-19.1,66.3,-17.8,66,-16.2,66.5,-14.5,66.5],[-75.9,67.1,-77,67.1,-76.8,68.1,-75.9,68.3,-75.1,68,-75.9,67.1],[-180,69,-177.5,68.2,-174.9,67.2,-175,66.6,-174.3,66.3,-174.6,67.1,-171.9,66.9,-169.9,66,-170.9,65.5,-172.5,65.4,-172.6,64.5,-173.9,64.3,-174.7,64.6,-176,64.9,-177.2,65.5,-178.4,65.4,-178.9,65.7,-179.9,65.9,-179.4,65.4,-180,65,180,65,178.7,64.5,177.4,64.6,178.3,64.1,178.9,63.3,179.5,62.6,177.4,62.5,174.6,61.8,173.7,61.7,172.1,60.9,170.7,60.3,168.9,60.6,166.3,59.8,164.9,59.7,163.5,59.9,163.2,59.2,162,58.2,163.2,57.6,163.1,56.2,162.1,56.1,161.7,55.3,162.1,54.9,160.4,54.3,160,53.2,158.5,53,158.2,51.9,156.8,51,156.4,51.7,156,53.2,155.4,55.4,155.9,56.8,156.8,57.4,158.4,58.1,160.1,59.3,161.9,60.3,163.7,61.1,164.5,62.6,163.3,62.5,162.7,61.6,160.1,60.5,159.3,61.8,156.7,61.4,154.2,59.8,155,59.1,152.8,58.9,151.3,58.8,151.3,59.5,149.8,59.7,148.5,59.2,145.5,59.3,142.2,59,139,57.1,135.1,54.7,136.7,54.6,137.2,54,138.2,53.8,138.8,54.3,139.9,54.2,141.3,53.1,141.4,52.2,140.6,51.2,140.5,50,140.1,48.4,138.6,47,138.2,46.3,136.9,45.1,135.5,44,134.9,43.4,133.5,42.8,132.9,42.8,132.3,43.3,130.9,42.6,130.4,42.3,129.7,41.6,129.7,40.9,129,40.5,128,40,127.5,39.3,128.4,38.6,129.2,37.4,129.5,36.8,129.5,35.6,129.1,35.1,128.2,34.9,127.4,34.5,126.5,34.4,126.6,35.7,126.1,36.7,126.9,36.9,126.2,37.7,125.6,37.8,125,37.9,125.2,38.7,125.4,39.4,124.7,39.7,122.9,39.6,122.1,39.2,121.1,38.9,121.6,39.4,122.2,40.4,121.6,40.9,120.8,40.6,119.6,39.9,119,39.3,118,39.2,117.5,38.7,118.1,38.1,118.9,37.9,119.7,37.2,120.8,37.9,121.7,37.5,122.4,37.5,121.1,36.7,120.6,36.1,119.7,35.6,119.2,34.9,120.2,34.4,120.6,33.4,121.2,32.5,121.9,31.7,121.9,30.9,121.3,30.7,122.1,29.8,121.9,29,121.7,28.2,120.4,27.1,119.6,25.7,118.7,24.5,117.3,23.6,115.9,22.8,114.8,22.7,114.2,22.2,113.2,22.1,111.8,21.6,110.8,21.4,110.4,20.3,109.6,21,108.5,21.7,106.7,20.7,105.9,19.8,105.7,19.1,106.4,18,107.4,16.7,108.3,16.1,108.9,15.3,109.3,13.4,109.2,11.7,108.4,11,107.2,10.4,106.4,9.5,105.2,8.6,104.8,9.2,105.1,9.9,104.3,10.5,103.5,10.6,103.1,11.2,102.6,12.2,101.7,12.6,100.8,12.6,101,13.4,100.1,13.4,100,12.3,99.5,10.8,99.2,10,99.2,9.2,99.9,9.2,100.3,8.3,100.5,7.4,101,6.9,101.6,6.7,102.1,6.2,103,5.5,103.4,4.9,103.4,4.2,103.4,3.4,103.9,2.5,104.2,1.6,103.5,1.2,102.6,2,101.4,2.8,100.7,3.9,100.6,4.8,100.2,5.3,100.3,6,99.7,6.8,99,7.9,98.5,8.4,98.3,7.8,98.3,9,98.6,9.9,98.5,10.7,98.8,11.4,98.4,12,98.5,13.1,98.1,13.6,97.8,14.8,97.6,16.1,97.2,16.9,96.5,16.4,95.4,15.7,94.2,16,94.5,17.3,94.3,18.2,93.5,19.4,93.1,19.9,92.4,20.7,92,21.7,91.4,22.8,90.5,22.8,90.3,21.8,89.4,22,88.2,21.7,87,21.5,87,20.7,86.5,20.2,85.1,19.5,83.9,18.3,83.2,17.7,82.2,17,81.7,16.3,80.8,16,80,15.1,80.2,13.8,80.3,13,79.9,12.1,79.9,10.4,78.9,9.5,78.3,8.9,77.9,8.3,76.6,8.9,76.1,10.3,75.7,11.3,74.9,12.7,74.6,14,74.4,14.6,73.5,16,73.1,17.9,72.8,19.2,72.8,20.4,72.6,21.4,71.2,20.8,70.5,20.9,69.2,22.1,69.6,22.5,68.2,23.7,67.4,23.9,67.1,24.7,66.4,25.4,64.5,25.2,62.9,25.2,61.5,25.1,59.6,25.4,58.5,25.6,57.4,25.7,57,27,55.7,27,54.7,26.5,53.5,26.8,52.5,27.6,51.5,27.9,50.9,28.8,50.1,30.1,48.9,30.3,48,30,48.1,29.3,48.4,28.6,48.8,27.7,49.5,27.1,50.2,26.7,50.1,25.9,50.5,25.3,50.8,24.8,50.7,25.5,51.3,26.1,51.6,25.2,51.4,24.6,51.8,24,52.6,24.2,53.4,24.2,54,24.1,54.7,24.8,55.4,25.4,56.1,26.1,56.4,24.9,56.8,24.2,57.4,23.9,58.1,23.7,58.7,23.6,59.2,23,59.8,22.5,59.4,21.7,58.9,21.1,58.5,20.4,57.8,20.2,57.8,19.1,56.6,18.6,56.3,17.9,55.7,17.9,55.3,17.2,54.2,17,53.6,16.7,52.4,16.4,52.2,15.6,51.2,15.2,49.6,14.7,48.7,14,47.9,14,47.4,13.6,46.7,13.4,45.9,13.3,45.1,13,44.5,12.7,43.5,12.6,43.2,13.2,43.1,14.1,42.9,14.8,42.7,15.7,42.8,16.3,42.3,17.1,41.8,17.8,41.2,18.7,40.9,19.5,40.2,20.2,39.1,21.3,39,22,38.5,23.7,38,24.1,37.2,24.9,36.9,25.6,36.3,26.6,35.6,27.4,35.1,28.1,34.8,28.6,35,29.4,34.4,28.3,33.9,27.6,33.1,28.4,32.4,29.9,32.7,28.7,33.3,27.7,34.1,26.1,34.5,25.6,34.8,25,35.7,23.9,35.5,23.1,36.7,22.2,37.2,21,37.1,19.8,37.5,18.6,38.4,18,39,16.8,39.3,15.9,39.8,15.4,41.2,14.5,41.7,13.9,42.3,13.3,43.1,12.7,43.3,12,42.7,11.7,43.5,11.3,44.1,10.4,45.6,10.7,46.6,10.8,47.5,11.1,48.4,11.4,49.3,11.4,50.3,11.7,51.1,12,51,11.2,50.8,10.3,50.6,9.2,50.1,8.1,49.5,6.8,48.6,5.3,47.7,4.2,46.6,2.9,45.6,2,44.1,1.1,43.1,0.3,42,-0.9,41.6,-1.7,40.9,-2.1,40.3,-2.6,40.1,-3.3,39.6,-4.3,38.7,-5.9,39.4,-6.8,39.2,-7.7,39.2,-8.5,39.5,-9.1,40,-10.1,40.5,-10.8,40.4,-11.8,40.6,-12.6,40.6,-14.2,40.5,-15.4,40.1,-16.1,39.5,-16.7,38.5,-17.1,37.4,-17.6,36.3,-18.7,35.2,-19.6,34.7,-20.5,35.2,-21.3,35.4,-21.8,35.5,-23.1,35.6,-23.7,35,-24.5,34.2,-24.8,33,-25.4,32.7,-26.1,32.8,-26.7,32.6,-27.5,32.5,-28.3,31.5,-29.3,30.9,-29.9,30.1,-31.1,28.9,-32.2,28.2,-32.8,27.5,-33.2,26.4,-33.6,25.8,-33.9,25.2,-33.8,23.6,-33.8,23,-33.9,21.5,-34.3,20.7,-34.4,20.1,-34.8,19.2,-34.5,18.4,-34,18.3,-33.3,17.9,-32.6,18.2,-31.7,17.6,-30.7,17.1,-29.9,16.3,-28.6,15.6,-27.8,15.2,-27.1,15,-26.1,14.7,-25.4,14.4,-23.9,14.4,-22.7,13.9,-21.7,13.4,-20.9,12.8,-19.7,12.6,-19,11.8,-18.1,11.7,-17.3,11.6,-16.7,11.8,-15.8,12.1,-14.9,12.5,-13.5,13.3,-12.5,13.7,-11.3,13.4,-10.4,13.1,-9.8,12.9,-9.2,13.2,-8.6,12.9,-7.6,12.7,-6.9,12.2,-6.3,11.9,-5,11.1,-4,10.1,-3,9.4,-2.1,8.8,-1.1,9,-0.5,9.3,0.3,9.5,1,9.6,2.3,9.8,3.1,9.4,3.7,8.7,4.4,7.5,4.4,6.7,4.2,5.9,4.3,5.4,4.9,5,5.6,4.3,6.3,3.6,6.3,2.7,6.3,1.9,6.1,1.1,5.9,-0.5,5.3,-1.1,5,-2,4.7,-2.9,5,-4,5.2,-4.6,5.2,-5.8,5,-6.5,4.7,-7.5,4.3,-9,4.8,-9.9,5.6,-10.8,6.1,-11.4,6.8,-12.4,7.3,-12.9,7.8,-13.2,8.9,-13.7,9.5,-14.3,10,-14.7,10.7,-15.7,11.5,-16.3,11.8,-16.7,12.4,-16.8,13.2,-17.1,14.4,-17.6,14.7,-16.7,15.6,-16.6,16.7,-16.1,18.1,-16.3,19.1,-16.3,20.1,-17.1,21,-17,21.9,-16.3,22.7,-16,23.7,-15.4,24.4,-14.8,25.1,-14.4,26.3,-13.8,26.6,-13.1,27.6,-12.6,28,-11.7,28.1,-10.9,28.8,-9.6,29.9,-9.8,31.2,-9.4,32,-8.7,33.2,-7.7,33.7,-6.9,34.1,-6.2,35.1,-5.9,35.8,-5.2,35.8,-4.6,35.3,-3.6,35.4,-2.6,35.2,-1.2,35.7,-0.1,35.9,0.5,36.3,1.5,36.6,3.2,36.8,4.8,36.9,6.3,37.1,7.3,37.1,8.4,36.9,9.5,37.4,10.2,37.2,11,37.1,10.6,36.4,10.9,35.7,10.8,34.8,10.2,34.3,10.9,33.8,11.5,33.1,12.7,32.8,13.9,32.7,15.2,32.3,15.7,31.4,16.6,31.2,18,30.8,19.1,30.3,20.1,31,19.8,31.8,20.9,32.7,21.5,32.8,22.9,32.6,23.6,32.2,24.9,31.9,26.5,31.6,27.5,31.3,28.4,31,29.7,31.2,31,31.6,31.7,31.4,33,31,33.8,31,34.6,31.5,35,32.8,35.5,33.9,36,34.6,35.9,35.4,35.8,36.3,34.7,36.8,34,36.2,32.5,36.1,31.7,36.6,30.6,36.7,29.7,36.1,28.7,36.7,27.6,36.7,27,37.7,26.3,38.2,26.8,39,26.2,39.5,27.3,40.4,28.8,40.5,29.2,41.2,31.1,41.1,32.3,41.7,33.5,42,35.2,42,36.9,41.3,38.3,40.9,39.5,41.1,40.4,41,41.6,41.5,41.5,42.6,40.9,43,40,43.4,38.7,44.3,37.5,44.7,36.7,45.2,37.4,45.4,38.2,46.2,37.7,46.6,39.1,47,38.2,47.1,37.4,47,36.8,46.7,35.8,46.6,35,46.3,35,45.7,36.5,45.5,35.2,44.9,33.9,44.4,33.5,45,32.5,45.3,33.6,45.9,31.7,46.3,30.7,46.6,30.4,46,29.6,45.3,29.1,44.8,28.6,43.7,28,43.3,27.7,42.6,28,42,29,41.3,27.6,41,26.4,40.2,26.1,40.8,25.4,40.9,23.7,40.7,24.4,40.1,23.3,40,22.8,40.5,22.9,39.7,23.4,39.2,23.5,38.5,24,37.7,23.1,37.9,22.8,37.3,23.2,36.4,22.5,36.4,21.7,36.8,21.3,37.6,21.1,38.3,20.7,38.8,20.2,39.3,20,39.9,19.4,40.3,19.4,41.4,18.9,42.3,17.5,42.8,16.9,43.2,16,43.5,15.2,44.2,14.9,45.1,14.3,45.2,13.7,45.1,13.1,45.7,12.3,45.4,12.3,44.6,12.6,44.1,13.5,43.6,14,42.8,15.1,42,15.9,42,16.8,41.2,17.5,40.9,18.4,40.4,17.7,40.3,16.9,40.4,16.5,39.8,17.2,39.4,16.6,38.8,16.1,38,15.9,38.8,15.7,39.5,15,40.2,14.1,40.8,12.9,41.3,12.1,41.7,11.2,42.4,10.5,42.9,10.2,43.9,8.9,44.4,7.8,43.8,6.5,43.1,4.6,43.4,3.1,43.1,3,42.5,2.1,41.2,0.8,41,0.1,40.1,-0.3,39.3,0.1,38.7,-0.5,38.3,-0.7,37.6,-1.4,37.4,-2.1,36.7,-3.4,36.7,-4.4,36.7,-5,36.3,-5.9,36,-6.5,36.9,-7.5,37.1,-8.4,37,-8.7,37.7,-8.8,38.3,-9.5,38.7,-9.4,39.4,-9,40.2,-8.8,40.8,-9,41.5,-9,42.6,-8,43.7,-6.8,43.6,-5.4,43.6,-4.3,43.4,-3.5,43.5,-1.9,43.4,-1.4,44,-1.2,46,-2.2,47.1,-3,47.6,-4.5,48,-4.6,48.7,-3.3,48.9,-1.6,48.6,-1.9,49.8,-1,49.3,1.3,50.1,1.6,50.9,2.5,51.1,3.3,51.3,4.7,53.1,6.1,53.5,6.9,53.5,7.9,53.7,8.8,54,8.5,55,8.1,55.5,8.1,56.5,8.5,57.1,9.4,57.2,10.6,57.7,10.3,56.9,10.9,56.5,10.4,56.2,9.6,55.5,9.9,54.6,10.9,54.4,12,54.2,12.5,54.5,13.6,54.1,14.8,54.1,16.4,54.5,17.6,54.9,18.6,54.7,19.7,54.4,21.3,55.2,21.1,56,21.1,56.8,21.6,57.4,22.5,57.8,23.3,57,24.1,57,24.3,57.8,24.4,58.4,23.4,58.6,24.6,59.5,25.9,59.6,26.9,59.4,28,59.5,29.1,60,28.1,60.5,26.3,60.4,24.5,60.1,22.9,59.8,22.3,60.4,21.3,60.7,21.5,61.7,21.1,62.6,21.5,63.2,22.4,63.8,24.7,64.9,25.4,65.1,23.9,66,22.2,65.7,21.2,65,21.4,64.4,19.8,63.6,17.8,62.7,17.1,61.3,17.8,60.6,18.8,60.1,17.9,59,16.8,58.7,16.4,57,15.9,56.1,14.7,56.2,14.1,55.4,12.9,55.4,12.6,56.3,11.8,57.4,11,58.9,10.4,59.5,8.4,58.3,7.1,58.1,5.7,58.6,5.3,59.7,5,62,5.9,62.6,8.6,63.5,10.5,64.5,12.4,65.9,14.8,67.8,16.4,68.6,19.2,69.8,21.4,70.3,23,70.2,24.5,71,26.4,71,28.2,71.2,31.3,70.5,30,70.2,31.1,69.6,32.1,69.9,33.8,69.3,36.5,69.1,40.3,67.9,41.1,67.5,41.1,66.8,40,66.3,38.4,66,33.9,66.8,33.2,66.6,34.8,65.9,34.9,64.4,36.2,64.1,37,63.9,36.5,64.8,37.2,65.1,39.6,64.5,40.4,64.8,39.8,65.5,42.1,66.5,43,66.4,44,66.1,44.5,66.8,43.7,67.4,44.2,68,43.5,68.6,46.3,68.2,46.8,67.7,45.6,67.6,46.3,66.7,47.9,66.9,48.1,67.5,50.2,68,53.7,68.9,54.5,68.8,53.5,68.2,54.7,68.1,55.4,68.4,57.3,68.5,58.8,68.9,59.9,68.3,61.1,68.9,60,69.5,60.6,69.9,63.5,69.5,64.9,69.2,68.5,68.1,69.2,68.6,68.2,69.1,66.9,69.5,66.7,70.7,68.5,71.9,69.2,72.8,69.9,73,72.6,72.8,71.8,71.4,72.5,71.1,72.8,70.4,72.6,69,73.7,68.4,73.2,67.7,71.3,66.3,72.4,66.2,73.9,66.8,75.1,67.8,74.5,68.3,74.9,69,73.8,69.1,73.6,69.6,74.4,70.6,73.1,71.4,74.9,72.1,74.7,72.8,75.7,72.3,75.3,71.3,76.4,71.2,75.9,71.9,77.6,72.3,79.7,72.3,81.5,71.7,80.6,72.6,80.5,73.6,82.3,73.9,84.7,73.8,86.8,73.9,86,74.5,87.2,75.1,88.3,75.1,90.3,75.6,92.9,75.8,95.9,76.1,96.7,75.9,98.9,76.4,100.8,76.4,102,77.3,104.4,77.7,106.1,77.4,104.7,77.1,107,77,108.2,76.7,111.1,76.7,113.3,76.2,114.1,75.8,112.8,75,110.2,74.5,109.4,74.2,110.6,74,112.1,73.8,113,74,113.5,73.3,115.6,73.8,118.8,73.6,123.2,73,123.3,73.7,125.4,73.6,127,73.6,128.6,73,129.1,72.4,128.5,72,129.7,71.2,131.3,70.8,132.3,71.8,133.9,71.4,135.6,71.7,137.5,71.3,138.2,71.6,139.9,71.5,139.1,72.4,140.5,72.8,149.5,72.2,150.4,71.6,153,70.8,157,71,159,70.9,159.8,70.5,159.7,69.7,160.9,69.4,162.3,69.6,164.1,69.7,165.9,69.5,167.8,69.6,169.6,68.7,170.8,69,170,69.7,170.5,70.1,173.6,69.8,175.7,69.9,178.6,69.4,-180,69],[49.1,41.3,49.6,40.6,50.4,40.3,49.6,40.2,49.4,39.4,48.9,38.8,49.2,37.6,50.1,37.4,50.8,36.9,52.3,36.7,53.8,37,53.7,37.9,53.9,39,53.1,39.3,53.4,40,52.7,40,52.9,40.9,53.9,40.6,54.7,41,54,41.6,53.7,42.1,52.9,41.9,52.8,41.1,52.5,41.8,52.7,42.4,51.3,43.1,50.9,44,50.3,44.3,51.3,44.5,51.3,45.2,52.2,45.4,53,45.3,53.2,46.2,53,46.9,52,46.8,51.2,47,50,46.6,49.1,46.4,48.6,45.8,47.7,45.6,46.7,44.6,47.6,43.7,47.5,43,48.6,41.8,49.1,41.3],[-95.6,69.1,-96.3,68.8,-97.6,69.1,-98.4,69,-99.8,69.4,-98.9,69.7,-98.2,70.1,-97.2,69.9,-96.6,69.7,-95.6,69.1],[-180,71.5,180,70.8,178.9,70.8,-180,71.5],[-180,71.5,-179,71.6,-177.6,71.3,-178.7,70.9,-180,70.8,-180,71.5],[-90.5,69.5,-90.5,68.5,-89.2,69.3,-88,68.6,-88.3,67.9,-87.3,67.2,-86.3,67.9,-85.6,68.8,-85.5,69.9,-84.1,69.8,-82.6,69.7,-81.3,69.2,-82,68.1,-81.3,67.6,-83.3,66.4,-84.7,66.3,-85.8,66.6,-87,65.2,-88.5,64.1,-89.9,64,-90.7,63.6,-90.8,63,-91.9,62.8,-93.2,62,-94.2,60.9,-94.6,60.1,-94.7,58.9,-93.2,58.8,-92.8,57.8,-92.3,57.1,-90.9,57.3,-89,56.9,-88,56.5,-87.3,56,-86.1,55.7,-85,55.3,-83.4,55.2,-82.3,55.1,-82.4,54.3,-82.1,53.3,-81.4,52.2,-79.9,51.2,-79.1,51.5,-78.6,52.6,-79.1,54.1,-79.8,54.7,-78.2,55.1,-77.1,55.8,-76.5,56.5,-76.6,57.2,-77.3,58.1,-78.5,58.8,-77.3,59.9,-77.8,60.8,-78.1,62.3,-77.4,62.6,-75.7,62.3,-74.7,62.2,-73.8,62.4,-72.9,62.1,-71.7,61.5,-69.6,61.1,-69.6,60.2,-69.3,59,-68.4,58.8,-67.7,58.2,-66.2,58.8,-65.2,59.9,-64.6,60.3,-63.8,59.4,-62.5,58.2,-61.4,57,-61.8,56.3,-60.5,55.8,-59.6,55.2,-58,54.9,-57.3,54.6,-56.9,53.8,-56.2,53.6,-55.7,52.1,-56.4,51.8,-57.1,51.4,-58.8,51.1,-60,50.2,-61.7,50.1,-63.9,50.3,-65.4,50.3,-66.4,50.2,-67.2,49.5,-68.5,49.1,-70,47.7,-71.1,46.8,-70.3,47,-68.7,48.3,-66.6,49.1,-65.1,49.2,-64.2,48.7,-65.1,48.1,-64.8,47,-64.5,46.2,-63.2,45.7,-61.5,45.9,-60.5,47,-60.5,46.3,-59.8,45.9,-61,45.3,-63.3,44.7,-64.2,44.3,-65.4,43.5,-66.1,43.6,-66.2,44.5,-64.4,45.3,-66,45.3,-67.1,45.1,-68,44.3,-69.1,44,-70.1,43.7,-70.7,43,-70.8,42.3,-70.5,41.8,-69.9,41.9,-70.6,41.5,-71.9,41.3,-72.9,41.2,-73.7,40.9,-72.2,41.1,-73.3,40.6,-74,40.6,-74.2,39.7,-74.9,38.9,-75.5,39.5,-75.1,38.8,-75.4,38,-75.9,37.2,-75.7,37.9,-76.2,38.3,-76.4,39.1,-76.3,38.1,-77,38.2,-76.3,37.9,-76.3,37,-75.7,35.6,-76.4,34.8,-77.4,34.5,-78.1,33.9,-79.1,33.5,-80.3,32.5,-80.9,32,-81.3,31.4,-81.5,30.7,-81.3,30,-81,29.2,-80.5,28.5,-80.1,26.9,-80.1,26.2,-80.4,25.2,-81.2,25.2,-81.7,25.9,-82.2,26.7,-82.7,27.5,-82.7,28.6,-82.9,29.1,-83.7,29.9,-85.1,29.6,-85.8,30.2,-86.4,30.4,-87.5,30.3,-88.4,30.4,-89.2,30.3,-89.4,29.5,-90.2,29.1,-90.9,29.1,-91.6,29.7,-92.5,29.6,-93.2,29.8,-93.8,29.7,-94.7,29.5,-95.6,28.7,-96.6,28.3,-97.1,27.8,-97.4,26.7,-97.1,25.9,-97.5,25,-97.7,24.3,-97.8,22.9,-97.7,21.9,-97.2,20.6,-96.5,19.9,-96.3,19.3,-95.9,18.8,-94.8,18.6,-93.5,18.4,-92.8,18.5,-92,18.7,-91.4,18.9,-90.8,19.3,-90.5,19.9,-90.5,20.7,-89.6,21.3,-88.5,21.5,-87.7,21.5,-87.1,21.5,-86.8,20.8,-87.4,20.3,-87.6,19.6,-87.6,19,-87.8,18.3,-88.3,17.6,-88.2,17,-88.6,16.3,-88.2,15.7,-87.6,15.9,-86.9,15.8,-86.1,15.9,-85.4,15.9,-84.5,15.9,-83.8,15.4,-83.1,15,-83.2,14.3,-83.5,13.6,-83.5,12.9,-83.7,11.9,-83.8,11.1,-83.4,10.4,-82.5,9.6,-82.2,9,-81.4,8.8,-80.5,9.1,-79.9,9.3,-79,9.6,-78.1,9.2,-77.4,8.7,-76.1,9.3,-75.7,9.8,-75.5,10.6,-74.9,11.1,-74.3,11.1,-73.4,11.2,-72.6,11.7,-71.8,12.4,-71.1,12.1,-71.4,11.5,-71.6,11,-72.1,9.9,-71.7,9.1,-71,9.9,-71.4,11,-70.2,11.4,-69.9,12.2,-69.6,11.5,-68.9,11.4,-68.2,10.9,-67.3,10.5,-66.2,10.6,-65.7,10.2,-64.9,10.1,-64.3,10.4,-63.1,10.7,-61.9,10.7,-62.7,10.4,-61.6,9.9,-60.8,9.4,-60.7,8.6,-59.8,8.4,-59.1,8,-58.5,7.3,-58.1,6.8,-57.5,6.3,-55.9,5.8,-55,6,-54,5.8,-52.9,5.4,-51.8,4.6,-51.3,4.2,-51.1,3.6,-50.5,1.9,-49.9,1,-50.7,0.2,-48.6,-0.2,-48.6,-1.2,-47.8,-0.6,-46.6,-0.9,-44.9,-1.6,-44.4,-2.1,-43.4,-2.4,-41.5,-2.9,-40,-2.9,-38.5,-3.7,-37.2,-4.8,-36.5,-5.1,-35.6,-5.1,-34.9,-6.7,-34.7,-7.3,-35.1,-9,-35.6,-9.6,-37,-11,-37.7,-12.2,-38.4,-13,-39,-13.8,-38.9,-15.7,-39.2,-17.2,-39.3,-17.9,-39.8,-19.6,-40.8,-20.9,-40.9,-21.9,-41.8,-22.4,-42,-23,-43.1,-23,-44.6,-23.4,-45.4,-23.8,-46.5,-24.1,-47.6,-24.9,-48.5,-25.9,-48.6,-26.6,-48.7,-28.2,-49.6,-29.2,-50.7,-31,-51.6,-31.8,-52.3,-32.2,-52.7,-33.2,-53.4,-33.8,-53.8,-34.4,-54.9,-35,-55.7,-34.8,-57.1,-34.4,-57.8,-34.5,-58.4,-33.9,-57.2,-35.3,-57.4,-36,-56.7,-36.4,-57.7,-38.2,-59.2,-38.7,-61.2,-38.9,-62.3,-38.8,-62.1,-39.4,-62.3,-40.2,-62.7,-41,-63.8,-41.2,-64.7,-40.8,-65,-42.1,-64.3,-42.4,-63.8,-42,-64.4,-42.9,-65.2,-43.5,-65.3,-44.5,-66.5,-45,-67.3,-45.6,-67.6,-46.3,-66.6,-47,-65.6,-47.2,-66,-48.1,-67.2,-48.7,-67.8,-49.9,-68.7,-50.3,-69.1,-50.7,-68.8,-51.8,-68.2,-52.4,-69.5,-52.3,-70.8,-52.9,-71,-53.8,-72.6,-53.5,-73.7,-52.8,-74.9,-52.3,-75.3,-51.6,-75,-51,-75.5,-50.4,-75.6,-48.7,-75.2,-47.7,-74.1,-46.9,-75.6,-46.6,-74.7,-45.8,-74.4,-44.1,-73.2,-44.5,-72.7,-42.4,-73.4,-42.1,-73.7,-43.4,-74.3,-43.2,-74,-41.8,-73.7,-39.9,-73.2,-39.3,-73.5,-38.3,-73.6,-37.2,-72.6,-35.5,-71.9,-33.9,-71.4,-32.4,-71.7,-30.9,-71.4,-30.1,-71.5,-28.9,-70.9,-27.6,-70.7,-25.7,-70.4,-23.6,-70.1,-21.4,-70.2,-19.8,-70.4,-18.3,-71.4,-17.8,-73.4,-16.4,-75.2,-15.3,-76,-14.6,-76.4,-13.8,-77.1,-12.2,-78.1,-10.4,-79,-8.4,-79.4,-7.9,-79.8,-7.2,-80.5,-6.5,-81.3,-6.1,-81.4,-4.7,-81.1,-4,-80.3,-3.4,-79.8,-2.7,-81,-2.2,-80.9,-1.1,-80.4,-0.3,-80,0.4,-79.5,1,-78.9,1.4,-78.7,2.3,-77.9,2.7,-77.5,3.3,-77.1,3.8,-77.3,4.7,-77.5,5.6,-77.5,6.7,-77.9,7.2,-78.4,8.1,-78.6,8.7,-79.6,8.9,-80.2,8.3,-80,7.5,-80.9,7.2,-81.1,7.8,-81.7,8.1,-82.4,8.3,-83.5,8.4,-83.6,9.1,-84.3,9.5,-85,10.1,-85.7,9.9,-85.7,10.8,-86.1,11.4,-86.5,11.8,-87.2,12.5,-87.7,12.9,-88.5,13.2,-89.3,13.5,-90.1,13.7,-91.2,13.9,-92.2,14.5,-93.4,15.6,-93.9,15.9,-94.7,16.2,-96.1,15.8,-97.3,15.9,-98,16.1,-98.9,16.6,-99.7,16.7,-100.8,17.2,-101.7,17.6,-102.5,18,-103.5,18.3,-103.9,18.7,-105,19.3,-105.5,19.9,-105.5,20.8,-105.3,21.4,-105.7,22.3,-106,22.8,-106.9,23.8,-107.9,24.5,-108.4,25.2,-109.3,25.6,-109.3,26.4,-110.4,27.2,-110.6,27.9,-111.8,28.5,-112.2,29,-112.8,30,-113.2,30.8,-113.9,31.6,-114.8,31.8,-114.8,30.9,-114.7,30.2,-113.6,29.1,-113.1,28.4,-112.8,27.8,-112.2,27.2,-111.6,26.7,-111.3,25.7,-110.7,24.8,-110.2,24.3,-109.8,23.8,-109.4,23.2,-110,22.8,-110.3,23.4,-111,24,-111.7,24.5,-112.2,25.5,-112.8,26.3,-113.5,26.8,-114.5,27.1,-115.1,27.7,-114.2,28.1,-114.9,29.3,-115.5,29.6,-115.9,30.2,-116.3,30.8,-116.7,31.6,-117.1,32.5,-117.9,33.6,-118.5,34,-119.4,34.3,-120.4,34.4,-120.7,35.2,-121.7,36.2,-122.5,37.6,-123,38.1,-123.7,39,-123.9,39.8,-124.4,40.3,-124.2,41.1,-124.2,42,-124.5,42.8,-124.1,43.7,-123.9,45.5,-124.1,46.9,-124.4,47.7,-124.6,48.4,-123.1,48,-122.6,47.1,-122.5,48.2,-122.8,49,-124.9,50,-125.6,50.4,-127.4,50.8,-128,51.7,-127.8,52.3,-129.1,52.8,-129.3,53.6,-130.5,54.3,-131.1,55.2,-132,55.5,-132.2,56.4,-133.5,57.2,-134.1,58.1,-135,58.2,-136.6,58.2,-137.8,58.5,-139.9,59.5,-140.8,59.7,-142.6,60.1,-144,60,-145.9,60.5,-147.1,60.9,-148.2,60.7,-148,60,-149.7,59.7,-150.6,59.4,-151.7,59.2,-151.9,59.7,-151.4,60.7,-150.3,61,-151.9,60.7,-152.6,60.1,-154,59.4,-153.3,58.9,-154.2,58.1,-155.3,57.7,-156.3,57.4,-158.1,56.5,-159.6,55.6,-160.3,55.6,-161.2,55.4,-162.2,55,-163.1,54.7,-164.8,54.4,-163.8,55,-162.9,55.3,-161.8,55.9,-160.6,56,-160.1,56.4,-158.7,57,-157.7,57.6,-157.6,58.3,-157,58.9,-158.2,58.6,-159.1,58.4,-159.7,58.9,-160.4,59.1,-161.4,58.7,-162,58.7,-162.1,59.3,-162.5,60,-163.8,59.8,-164.7,60.3,-165.3,60.5,-166.1,61.5,-165.7,62.1,-164.9,62.6,-164.6,63.1,-163.8,63.2,-163.1,63.1,-162.3,63.5,-161.5,63.5,-160.8,63.8,-161.5,64.4,-160.8,64.8,-161.4,64.8,-162.5,64.6,-163.5,64.6,-165,64.4,-166.4,64.7,-168.1,65.7,-166.7,66.1,-164.5,66.6,-163.7,66.6,-161.7,66.1,-162.5,66.7,-163.7,67.1,-164.4,67.6,-165.4,68,-166.8,68.4,-166.2,68.9,-164.4,68.9,-163.2,69.4,-161.9,70.3,-160.9,70.4,-159,70.9,-158.1,70.8,-156.6,71.4,-155.1,71.1,-154.3,70.7,-152.2,70.8,-150.7,70.4,-149.7,70.5,-147.6,70.2,-145.7,70.1,-144.9,70,-143.6,70.2,-142.1,69.9,-141,69.7,-139.1,69.5,-137.5,69,-136.5,68.9,-135.6,69.3,-134.4,69.6,-132.9,69.5,-131.4,69.9,-129.8,70.2,-129.1,69.8,-128.4,70,-127.4,70.4,-125.8,69.5,-124.4,70.2,-124.3,69.4,-123.1,69.6,-121.5,69.8,-119.9,69.4,-117.6,69,-116.2,68.8,-115.2,68.9,-113.9,68.4,-115.3,67.9,-113.5,67.7,-110.8,67.8,-109.9,68,-108.9,67.4,-107.8,67.9,-108.8,68.3,-108.2,68.7,-107,68.7,-106.1,68.8,-105.3,68.6,-104.3,68,-103.2,68.1,-101.5,67.6,-99.9,67.8,-98.4,67.8,-98.6,68.4,-97.7,68.6,-96.1,68.2,-96.1,67.3,-95.5,68.1,-94.7,68.1,-94.2,69.1,-95.3,69.7,-96.5,70.1,-96.4,71.2,-95.2,71.9,-93.9,71.8,-92.9,71.3,-91.5,70.2,-92.4,69.7,-90.5,69.5],[-114.2,73.1,-114.7,72.7,-112.4,73,-111.1,72.5,-109.9,73,-109,72.6,-108.2,71.7,-107.7,72.1,-108.4,73.1,-107.5,73.2,-106.5,73.1,-105.4,72.7,-104.8,71.7,-104.5,71,-102.8,70.5,-101,70,-102.7,69.5,-102.1,69.1,-104.2,68.9,-106,69.2,-107.1,69.1,-109,68.8,-112,68.6,-113.3,68.5,-113.9,69,-115.2,69.3,-116.1,69.2,-117.3,70,-116.7,70.1,-115.1,70.2,-113.7,70.2,-112.4,70.4,-114.3,70.6,-116.5,70.5,-117.9,70.5,-118.4,70.9,-116.1,71.3,-117.7,71.3,-119.4,71.6,-118.6,72.3,-117.9,72.7,-115.2,73.3,-114.2,73.1],[-104.5,73.4,-105.4,72.8,-106.9,73.5,-105.3,73.6,-104.5,73.4],[-76.3,73.1,-77.3,72.9,-78.4,72.9,-79.5,72.7,-80.9,73.3,-80.4,73.8,-78.1,73.7,-76.3,73.1],[-86.6,73.2,-85.8,72.5,-84.9,73.3,-82.3,73.8,-80.6,72.7,-80.8,72.1,-78.8,72.4,-77.8,72.8,-75.6,72.2,-74.2,71.8,-72.2,71.6,-71.2,70.9,-68.8,70.5,-67.9,70.1,-67,69.2,-68.8,68.7,-66.5,68.1,-64.9,67.8,-63.4,66.9,-61.9,66.9,-62.2,66.2,-63.9,65,-65.1,65.4,-66.7,66.4,-68,66.3,-67.1,65.1,-65.7,64.6,-64.7,63.4,-65,62.7,-66.3,62.9,-68.8,63.7,-67.4,62.9,-66.3,62.3,-68.9,62.3,-71,62.9,-72.2,63.4,-73.4,64.2,-74.8,64.7,-77.7,64.2,-78.6,64.6,-77.9,65.3,-76,65.3,-74,65.5,-73.9,66.3,-72.7,67.3,-73.3,68.1,-74.8,68.6,-76.9,68.9,-76.2,69.1,-77.3,69.8,-78.2,69.8,-79,70.2,-79.5,69.9,-81.3,69.7,-84.9,70,-87.1,70.3,-88.7,70.4,-89.5,70.8,-88.5,71.2,-89.9,71.2,-90.2,72.2,-89.4,73.1,-88.4,73.5,-85.8,73.8,-86.6,73.2],[-100.4,73.8,-99.2,73.6,-97.4,73.8,-98.1,73,-96.5,72.6,-96.7,71.7,-98.4,71.3,-99.3,71.4,-100,71.7,-102.5,72.5,-100.4,72.7,-101.5,73.4,-100.4,73.8],[143.6,73.2,142.1,73.2,140,73.3,140.8,73.8,142.1,73.9,143.5,73.5],[-93.2,72.8,-94.3,72,-95.4,72.1,-96,72.9,-95.5,73.9,-94.5,74.1,-92.4,74.1,-90.5,73.9,-92,73,-93.2,72.8],[-120.5,71.4,-123.1,70.9,-123.6,71.3,-125.9,71.9,-124.8,73,-123.9,73.7,-124.9,74.3,-121.5,74.4,-120.1,74.2,-117.6,74.2,-116.6,73.9,-115.5,73.5,-116.8,73.2,-119.2,72.5,-120.5,71.8],[150.7,75.1,149.6,74.7,148,74.8,146.1,75.2,148.2,75.3,150.7,75.1],[-93.6,75,-94.2,74.6,-95.6,74.7,-96.8,74.9,-96.3,75.4,-94.9,75.6,-94,75.3],[145.1,75.6,144.3,74.8,140.6,74.8,139,74.6,137,75.3,137.5,75.9,138.8,76.1,141.5,76.1,145.1,75.6],[-98.5,76.7,-97.7,76.3,-98.2,75,-99.8,74.9,-100.9,75.1,-102.5,75.6,-102.6,76.3,-101.5,76.3,-100,76.6,-98.6,76.6],[-108.2,76.2,-106.9,76,-105.9,76,-106.3,75,-109.7,74.9,-112.2,74.4,-113.7,74.4,-111.8,75.2,-116.3,75,-117.7,75.2,-116.3,76.2,-115.4,76.5,-112.6,76.1,-110.8,75.5,-109.1,75.5,-110.5,76.4,-109.6,76.8,-108.6,76.7],[57.5,70.7,53.7,70.8,51.6,71.5,52.5,72.2,54.4,73.6,53.5,73.8,55.9,74.6,57.9,75.6,61.2,76.3,64.5,76.4,66.2,76.8,68.2,76.9,68.9,76.5,68.2,76.2,64.6,75.7,61.6,75.3,58.5,74.3,57,73.3,55.4,72.4,55.6,71.5,57.5,70.7],[-94.7,77.1,-93.6,76.8,-91.6,76.8,-90.7,76.5,-89.8,75.8,-89.2,75.6,-87.8,75.6,-86.4,75.5,-84.8,75.7,-82.8,75.8,-81.1,75.7,-80.1,75.3,-80.5,74.7,-81.9,74.4,-83.2,74.6,-86.1,74.4,-88.1,74.4,-89.8,74.5,-92.4,74.8,-92.8,75.4,-93.9,76.3,-96,76.4,-97.1,76.8,-94.7,77.1],[-116.2,77.6,-116.3,76.9,-117.1,76.5,-118,76.5,-119.9,76.1,-121.5,75.9,-122.9,76.1,-121.2,76.9,-119.1,77.5,-117.6,77.5,-116.2,77.6],[-93.8,77.5,-96.2,77.6,-94.4,77.8,-93.7,77.6],[-110.2,77.7,-112.1,77.4,-113.5,77.7,-112.7,78.1,-111.3,78.2,-109.9,78],[24.7,77.9,22.5,77.4,20.7,77.7,21.4,77.9,20.8,78.3,22.9,78.5,24.7,77.9],[-109.7,78.6,-110.9,78.4,-112.5,78.4,-111.5,78.9,-109.7,78.6],[-95.8,78.1,-97.3,77.8,-98.1,78.1,-98.6,78.9,-97.3,78.8,-95.6,78.4],[-100.1,78.3,-101.3,78,-102.9,78.3,-105.2,78.4,-104.2,78.7,-105.4,78.9,-103.5,79.2,-100.8,78.8,-100.1,78.3],[105.1,78.3,99.4,77.9,101.3,79.2,102.1,79.3,102.8,79.3,105.4,78.7],[18.3,79.7,21.5,79,19,78.6,18.5,77.8,17.6,77.6,17.1,76.8,15.9,76.8,13.8,77.4,14.7,77.7,13.2,78,11.2,78.9,10.4,79.7,13.2,80,13.7,79.7,15.1,79.7,17,80.1,18.3,79.7],[25.4,80.4,27.4,80.1,25.9,79.5,23,79.4,20.1,79.6,18.5,79.9,17.4,80.3,20.5,80.6,21.9,80.4,22.9,80.7,25.4,80.4],[51.1,80.5,49.8,80.4,48.9,80.3,47.6,80,46.5,80.2,47.1,80.6,44.8,80.6,46.8,80.8,48.3,80.8,49.1,80.8,50,80.9,51.5,80.7],[99.9,78.9,97.8,78.8,95,79,93.3,79.4,92.5,80.1,91.2,80.3,93.8,81,95.9,81.3,97.9,80.7,100.2,79.8,99.9,78.9],[-87,79.7,-85.8,79.3,-87.2,79,-89,78.3,-90.8,78.2,-92.9,78.3,-94,78.8,-93.1,79.4,-95,79.4,-96.1,79.7,-96.7,80.2,-96,80.6,-95.3,80.9,-94.3,81,-92.4,81.3,-91.1,80.7,-89.4,80.5,-87.8,80.3,-87,79.7],[-68.5,83.1,-65.8,83,-63.7,82.9,-61.9,82.6,-64.3,81.9,-66.8,81.7,-67.7,81.5,-65.5,81.5,-67.8,80.9,-69.5,80.6,-71.2,79.8,-73.2,79.6,-73.9,79.4,-76.9,79.3,-75.5,79.2,-76.2,79,-75.4,78.5,-76.3,78.2,-77.9,77.9,-78.4,77.5,-79.8,77.2,-77.9,77,-80.6,76.2,-83.2,76.5,-86.1,76.3,-87.6,76.4,-89.5,76.5,-87.8,77.2,-88.3,77.9,-87.6,78,-85,77.5,-86.3,78.2,-88,78.4,-87.2,78.8,-85.4,79,-86.5,79.7,-86.9,80.3,-84.2,80.2,-83.4,80.1,-81.8,80.5,-84.1,80.6,-87.6,80.5,-89.4,80.9,-90.2,81.3,-91.4,81.6,-90.1,82.1,-88.9,82.1,-87,82.3,-85.5,82.7,-84.3,82.6,-83.2,82.3,-82.4,82.9,-81.1,83,-79.3,83.1,-76.3,83.2,-72.8,83.2,-70.7,83.2,-68.5,83.1],[-27.1,83.5,-20.8,82.7,-22.7,82.3,-26.5,82.3,-31.9,82.2,-27.9,82.1,-24.8,81.8,-22.9,82.1,-22.1,81.7,-23.2,81.2,-20.6,81.5,-15.8,81.9,-12.8,81.7,-12.2,81.3,-16.3,80.6,-16.8,80.3,-20,80.2,-17.7,80.1,-18.9,79.4,-19.7,78.8,-19.7,77.6,-18.5,77,-20,76.9,-21.7,76.6,-19.8,76.1,-19.6,75.2,-20.7,75.2,-19.4,74.3,-21.6,74.2,-20.4,73.8,-22.2,73.3,-23.6,73.3,-22.3,72.6,-24.3,72.6,-23.4,72.1,-22.1,71.5,-21.8,70.7,-23.5,70.5,-24.3,70.9,-25.5,71.4,-25.2,70.8,-26.4,70.2,-23.7,70.2,-22.3,70.1,-25,69.3,-27.7,68.5,-30.7,68.1,-31.8,68.1,-32.8,67.7,-34.2,66.7,-36.4,66,-37,65.9,-38.4,65.7,-39.8,65.5,-40.7,64.8,-40.7,64.1,-41.2,63.5,-42.8,62.7,-42.4,61.9,-42.9,61.1,-43.4,60.1,-44.8,60,-46.3,60.9,-48.3,60.9,-49.2,61.4,-49.9,62.4,-51.6,63.6,-52.1,64.3,-52.3,65.2,-53.7,66.1,-53.3,66.8,-54,67.2,-53,68.4,-51.5,68.7,-50.9,69.9,-52,69.6,-53.5,69.3,-54.7,69.6,-54.8,70.3,-54.4,70.8,-53.4,70.8,-51.4,70.6,-53.1,71.2,-54,71.5,-55,71.4,-55.8,71.7,-54.7,72.6,-55.3,73,-56.1,73.7,-57.3,74.7,-58.6,75.1,-61.3,76.1,-63.4,76.2,-66.1,76.1,-68.5,76.1,-69.7,76.4,-71.4,77,-68.8,77.3,-66.8,77.4,-71,77.6,-73.3,78,-69.4,78.9,-65.7,79.4,-68,80.1,-67.1,80.5,-63.7,81.2,-62.2,81.3,-62.6,81.8,-60.3,82,-57.2,82.2,-54.1,82.2,-53,81.9,-50.4,82.4,-48,82.1,-46.6,82,-44.5,81.7,-46.9,82.2,-43.4,83.2,-39.9,83.2,-38.6,83.5,-35.1,83.6,-27.1,83.5]];
+
+// ===== OISL vs GS simulation engine (sun-fixed frame, circular orbits) =====
+const GEO_MIN=35800-600;const MU=398600.4418,RE=6378.137,J2=1.08263e-3,OMS=2*Math.PI/(365.2422*86400),WE=2*Math.PI/86400,D2R=Math.PI/180,R2D=180/Math.PI,RGEO=42164.17;
+const STATIONS=[
+ {id:'sva',name:'Svalbard',lat:78.23,lon:15.41},
+ {id:'hyd',name:'Hyderabad',lat:17.03,lon:78.18},
+ {id:'blr',name:'Bengaluru',lat:13.03,lon:77.51},
+ {id:'tro',name:'Troll (Antarctica)',lat:-72.01,lon:2.54},
+ {id:'kir',name:'Kiruna',lat:67.86,lon:20.96},
+ {id:'inu',name:'Inuvik',lat:68.32,lon:-133.55},
+ {id:'fai',name:'Fairbanks',lat:64.86,lon:-147.85},
+ {id:'pun',name:'Punta Arenas',lat:-53.15,lon:-70.92},
+ {id:'har',name:'Hartebeesthoek',lat:-25.89,lon:27.69},
+ {id:'sin',name:'Singapore',lat:1.35,lon:103.82},
+ {id:'awa',name:'Awarua (NZ)',lat:-46.53,lon:168.38},
+ {id:'mau',name:'Mauritius',lat:-20.30,lon:57.55},
+];
+let _mask=null;
+function landAt(lat,lon){
+  if(!_mask){const b=atob(LANDMASK);_mask=new Uint8Array(b.length);for(let i=0;i<b.length;i++)_mask[i]=b.charCodeAt(i);}
+  let r=Math.floor(90-lat),c=Math.floor(lon+180);if(r<0)r=0;if(r>179)r=179;c=((c%360)+360)%360;const i=r*360+c;return (_mask[i>>3]>>(i&7))&1;
+}
+function ssoInc(h){const a=RE+h,k=1.5*J2*Math.sqrt(MU)*RE*RE*Math.pow(a,-3.5),c=-OMS/k;return c<-1?null:Math.acos(c);}
+function nMot(h){const a=RE+h;return Math.sqrt(MU/(a*a*a));}
+// circular orbit position in sun-fixed inertial frame; RAAN measured from sun meridian (LTAN 12h -> 0)
+function orbPos(r,raan,inc,u,out,o){const cO=Math.cos(raan),sO=Math.sin(raan),cu=Math.cos(u),su=Math.sin(u),ci=Math.cos(inc),si=Math.sin(inc);
+  out[o]=r*(cO*cu-sO*su*ci);out[o+1]=r*(sO*cu+cO*su*ci);out[o+2]=r*su*si;}
+const SEASONS={mar:0,jun:23.44,sep:0,dec:-23.44};
+
+// ---------- fixed geometry: EO sats + stations ----------
+function eoGeometry(P,dt){
+  const T=(P.days+P.tail)*86400,N=Math.floor(T/dt),nS=P.nEO;
+  const h=P.eoAlt,a=RE+h,inc=ssoInc(h),n=nMot(h),raan=(P.ltdn+12-12)*15*D2R; // LTAN = LTDN+12 ; raan rel. sun = (LTAN-12)*15
+  const dec=SEASONS[P.season]*D2R,sx=Math.cos(dec),sz=Math.sin(dec);
+  const pos=new Float64Array(nS*N*3),img=new Uint8Array(nS*N),lat=new Float32Array(nS*N),lon=new Float32Array(nS*N);
+  const st=STATIONS,nG=st.length,gpos=new Float64Array(nG*N*3);
+  const sinMask=Math.sin(P.elMask*D2R);
+  const gsVis=new Uint16Array(nS*N); // bitmask of stations visible (all stations; filtered later)
+  const capS=P.imgCap*60,thr=Math.sin(P.sunEl*D2R);
+  const used=new Float64Array(nS),lastOrb=new Int32Array(nS).fill(-1);
+  for(let k=0;k<N;k++){const t=(k+0.5)*dt,th=Math.PI+WE*t;
+    for(let g=0;g<nG;g++){const la=st[g].lat*D2R,lo=st[g].lon*D2R+th,o=(g*N+k)*3;gpos[o]=RE*Math.cos(la)*Math.cos(lo);gpos[o+1]=RE*Math.cos(la)*Math.sin(lo);gpos[o+2]=RE*Math.sin(la);}
+    for(let s=0;s<nS;s++){const u0=s*2*Math.PI/nS+P.eoPhase*D2R,uu=u0+n*t,o=(s*N+k)*3;orbPos(a,raan,inc,uu,pos,o);
+      const x=pos[o]/a,y=pos[o+1]/a,z=pos[o+2]/a,la=Math.asin(z)*R2D;let lo=(Math.atan2(y,x)-th)*R2D;lo=((lo+180)%360+360)%360-180;
+      lat[s*N+k]=la;lon[s*N+k]=lo;
+      const orb=Math.floor(uu/(2*Math.PI));if(orb!==lastOrb[s]){lastOrb[s]=orb;used[s]=0;}
+      const sunOK=(x*sx+z*sz)>=thr;let im=0;
+      if(sunOK&&la>=P.latMin&&la<=P.latMax&&(!P.landOnly||landAt(la,lo))&&used[s]<capS){im=1;used[s]+=dt;}
+      img[s*N+k]=im;
+      let m=0;for(let g=0;g<nG;g++){const go=(g*N+k)*3,rx=pos[o]-gpos[go],ry=pos[o+1]-gpos[go+1],rz=pos[o+2]-gpos[go+2],rr=Math.sqrt(rx*rx+ry*ry+rz*rz);
+        if((rx*gpos[go]+ry*gpos[go+1]+rz*gpos[go+2])/(rr*RE)>=sinMask)m|=1<<g;}
+      gsVis[s*N+k]=m;}
+  }
+  return {N,dt,nS,pos,img,lat,lon,gpos,gsVis,inc,raan,a};
+}
+
+// ---------- relay geometry for a candidate ----------
+// cand: {fam:'sso'|'eq'|'geo', alt, dL (h), ph (deg), l1 (deg, first GEO slot), sp (deg, GEO slot spacing)}
+function relayGeometry(E,P,cand){
+  const N=E.N,dt=E.dt,nR=Math.max(1,P.nRelay|0),rp=new Float64Array(nR*N*3);
+  let a,inc,raan,n;
+  if(cand.fam==='sso'){a=RE+cand.alt;inc=ssoInc(cand.alt);raan=E.raan+cand.dL*15*D2R;n=nMot(cand.alt);}
+  else if(cand.fam==='eq'){a=RE+cand.alt;inc=0;raan=0;n=nMot(cand.alt)-OMS;}
+  else {a=RGEO;}
+  for(let k=0;k<N;k++){const t=(k+0.5)*dt;
+    for(let r=0;r<nR;r++){const o=(r*N+k)*3;
+      if(cand.fam==='geo'){const lo=(cand.l1+r*(cand.sp||0))*D2R+Math.PI+WE*t;rp[o]=a*Math.cos(lo);rp[o+1]=a*Math.sin(lo);rp[o+2]=0;}
+      else orbPos(a,raan,inc,(cand.ph||0)*D2R+r*2*Math.PI/nR+n*t,rp,o);}}
+  const nS=E.nS,isl=new Uint8Array(nS*nR*N),rng=new Float32Array(nS*nR*N),Rlim=RE+P.atmo,maxR=P.islRange,maxR2=maxR*maxR;
+  for(let s=0;s<nS;s++)for(let r=0;r<nR;r++)for(let k=0;k<N;k++){const so=(s*N+k)*3,ro=(r*N+k)*3;
+    const sx=E.pos[so],sy=E.pos[so+1],sz=E.pos[so+2],dx=rp[ro]-sx,dy=rp[ro+1]-sy,dz=rp[ro+2]-sz,d2=dx*dx+dy*dy+dz*dz;
+    const idx=(s*nR+r)*N+k;rng[idx]=Math.sqrt(d2);if(d2>maxR2)continue;
+    isl[idx]=los(sx,sy,sz,dx,dy,dz,d2,Rlim);}
+  const nG=STATIONS.length,sinMask=Math.sin(P.elMask*D2R),rgs=new Uint16Array(nR*N);
+  for(let r=0;r<nR;r++)for(let k=0;k<N;k++){const ro=(r*N+k)*3;let m=0;
+    for(let g=0;g<nG;g++){if(!(P.gwMask>>g&1))continue;const go=(g*N+k)*3,rx=rp[ro]-E.gpos[go],ry=rp[ro+1]-E.gpos[go+1],rz=rp[ro+2]-E.gpos[go+2],rr=Math.sqrt(rx*rx+ry*ry+rz*rz);
+      if((rx*E.gpos[go]+ry*E.gpos[go+1]+rz*E.gpos[go+2])/(rr*RE)>=sinMask)m|=1<<g;}
+    rgs[r*N+k]=m;}
+  const rr=new Uint8Array(nR*nR*N); // rr[(i*nR+j)*N+k], symmetric
+  for(let i=0;i<nR;i++)for(let j=i+1;j<nR;j++)for(let k=0;k<N;k++){const o0=(i*N+k)*3,o1=(j*N+k)*3,dx=rp[o1]-rp[o0],dy=rp[o1+1]-rp[o0+1],dz=rp[o1+2]-rp[o0+2],d2=dx*dx+dy*dy+dz*dz;
+    if(d2<=P.rrRange*P.rrRange&&los(rp[o0],rp[o0+1],rp[o0+2],dx,dy,dz,d2,Rlim)){rr[(i*nR+j)*N+k]=1;rr[(j*nR+i)*N+k]=1;}}
+  return {rp,isl,rng,rgs,rr,nR,a,inc,raan};
+}
+function los(sx,sy,sz,dx,dy,dz,d2,Rlim){let t=-(sx*dx+sy*dy+sz*dz)/d2;if(t<0)t=0;if(t>1)t=1;const px=sx+t*dx,py=sy+t*dy,pz=sz+t*dz;return (px*px+py*py+pz*pz)>Rlim*Rlim?1:0;}
+
+// ---------- FIFO data queue ----------
+class Q{constructor(){this.t=[];this.v=[];this.h=0;this.sum=0;}
+  push(t,v){if(v<=0)return;const L=this.t.length;if(L>this.h&&this.t[L-1]===t){this.v[L-1]+=v;}else{this.t.push(t);this.v.push(v);}this.sum+=v;}
+  pop(A,cb){let got=0;while(A>1e-12&&this.h<this.t.length){const x=Math.min(A,this.v[this.h]);cb(this.t[this.h],x);this.v[this.h]-=x;A-=x;got+=x;if(this.v[this.h]<=1e-12)this.h++;}
+    this.sum-=got;if(this.sum<1e-9)this.sum=Math.max(0,this.sum);if(this.h>4096){this.t=this.t.slice(this.h);this.v=this.v.slice(this.h);this.h=0;}return got;}
+}
+// ---------- data-flow simulation ----------
+// mode: 'gs' | 'oisl' | 'hyb'
+function simulate(E,R,P,mode,rec){
+  const N=E.N,dt=E.dt,nS=E.nS,nR=R.nR,Tmeas=P.days*86400,useGS=mode!=='oisl',useISL=mode!=='gs';
+  const gen=P.imgRate*P.tasking/100*dt; // Gb per imaging step
+  const eoCap=P.eoStore,rCap=P.relayStore,gsMask=P.gsMask,nAnt=P.nAnt;
+  const eq=[],rq=[];for(let s=0;s<nS;s++)eq.push(new Q());for(let r=0;r<nR;r++)rq.push(new Q());
+  const gsL=new Int8Array(nS).fill(-1),gsSet=new Float64Array(nS),isL=new Int8Array(nS).fill(-1),isSet=new Float64Array(nS);
+  const rgL=new Int8Array(nR).fill(-1),rgSet=new Float64Array(nR);
+  const HB=60*72,hist=new Float64Array(HB+1); // 1-min bins, last = overflow
+  let genW=0,delW=0,latSum=0,lost=0,lostW=0,peakEO=0,peakR=0,delAll=0,genAll=0,gsTime=0,islTime=0,islVol=0,gsVol=0;
+  let tNow=0;
+  const deliver=(t0,v)=>{delAll+=v;if(t0<Tmeas){delW+=v;const L=tNow-t0;latSum+=L*v;let b=Math.floor(L/60);if(b>HB)b=HB;hist[b]+=v;}};
+  const R_rec=rec?{gs:new Int8Array(nS*N).fill(-1),isl:new Int8Array(nS*N).fill(-1),rg:new Uint8Array(nR*N),rr:new Int8Array(nR*N).fill(-1),
+    eoSt:new Float32Array(nS*N),rSt:new Float32Array(nR*N),cumDel:new Float32Array(N),cumGen:new Float32Array(N)}:null;
+  const antUse=new Int8Array(STATIONS.length),order=[];for(let s=0;s<nS;s++)order.push(s);
+  const termUse=new Int8Array(nR),busy=new Uint8Array(nR),gRate=P.dlRate*(P.dualPol?2:1);
+  for(let k=0;k<N;k++){tNow=(k+1)*dt;const tg=(k+0.5)*dt;
+    // 1. generation
+    for(let s=0;s<nS;s++){if(E.img[s*N+k]){genAll+=gen;if(tg<Tmeas)genW+=gen;const free=eoCap-eq[s].sum,add=Math.min(gen,Math.max(0,free));
+      if(add<gen){lost+=gen-add;if(tg<Tmeas)lostW+=gen-add;}eq[s].push(tg,add);}}
+    order.sort((x,y)=>eq[y].sum-eq[x].sum);
+    // 2. direct X-band downlink
+    if(useGS){antUse.fill(0);
+      for(let s=0;s<nS;s++){const g=gsL[s];if(g>=0&&(E.gsVis[s*N+k]&gsMask)>>g&1)antUse[g]++;else gsL[s]=-1;}
+      for(const s of order){if(gsL[s]>=0||eq[s].sum<=0)continue;const m=E.gsVis[s*N+k]&gsMask;if(!m)continue;
+        for(let g=0;g<STATIONS.length;g++)if(m>>g&1&&antUse[g]<nAnt){gsL[s]=g;antUse[g]++;gsSet[s]=P.setupRF;break;}}
+      for(let s=0;s<nS;s++)if(gsL[s]>=0){const eff=Math.max(0,dt-gsSet[s]);gsSet[s]=Math.max(0,gsSet[s]-dt);gsTime+=dt;
+        gsVol+=eq[s].pop(P.dlRate*eff,deliver);}
+    }
+    // 3. ISL to relays
+    if(useISL){termUse.fill(0);
+      for(let s=0;s<nS;s++){const r=isL[s];if(r>=0&&R.isl[(s*nR+r)*N+k])termUse[r]++;else isL[s]=-1;}
+      for(const s of order){if(isL[s]>=0||eq[s].sum<=0)continue;let best=-1,bs=-1e9;
+        for(let r=0;r<nR;r++){if(!R.isl[(s*nR+r)*N+k]||termUse[r]>=P.nTerm)continue;const sc=(R.rgs[r*N+k]?1e6:0)+(rCap-rq[r].sum);if(sc>bs){bs=sc;best=r;}}
+        if(best>=0){isL[s]=best;termUse[best]++;isSet[s]=P.setupOpt;}}
+      for(let s=0;s<nS;s++)if(isL[s]>=0){const r=isL[s],eff=Math.max(0,dt-isSet[s]);isSet[s]=Math.max(0,isSet[s]-dt);islTime+=dt;
+        const amt=Math.min(P.islRate*eff,Math.max(0,rCap-rq[r].sum));const q=rq[r];islVol+=eq[s].pop(amt,(t0,v)=>q.push(t0,v));}
+      // relay-relay forwarding
+      if(P.rrOn&&nR>1){busy.fill(0); // each relay: one crosslink per step; relays without a gateway forward to one that has
+        for(let i=0;i<nR;i++){if(busy[i]||R.rgs[i*N+k]||rq[i].sum<=0)continue;let best=-1,bf=0;
+          for(let j=0;j<nR;j++){if(j===i||busy[j]||!R.rgs[j*N+k]||!R.rr[(i*nR+j)*N+k])continue;const fr=rCap-rq[j].sum;if(fr>bf){bf=fr;best=j;}}
+          if(best>=0){busy[i]=busy[best]=1;const amt=Math.min(P.islRate*dt,bf),q=rq[best];rq[i].pop(amt,(t0,v)=>q.push(t0,v));if(R_rec)R_rec.rr[i*N+k]=best;}}}
+      // relay downlink
+      for(let r=0;r<nR;r++){if(R.rgs[r*N+k]){if(rgL[r]<0){rgL[r]=1;rgSet[r]=P.setupRF;}const eff=Math.max(0,dt-rgSet[r]);rgSet[r]=Math.max(0,rgSet[r]-dt);
+          rq[r].pop(gRate*eff,deliver);if(R_rec)R_rec.rg[r*N+k]=1;}else rgL[r]=-1;
+        if(rq[r].sum>peakR)peakR=rq[r].sum;}
+    }
+    for(let s=0;s<nS;s++){if(eq[s].sum>peakEO)peakEO=eq[s].sum;}
+    if(R_rec){for(let s=0;s<nS;s++){R_rec.gs[s*N+k]=gsL[s];R_rec.isl[s*N+k]=isL[s];R_rec.eoSt[s*N+k]=eq[s].sum;}
+      for(let r=0;r<nR;r++)R_rec.rSt[r*N+k]=rq[r].sum;R_rec.cumDel[k]=delAll;R_rec.cumGen[k]=genAll;}
+  }
+  // undelivered window data
+  let undW=0,undLat=0;const Tend=N*dt;
+  const scan=q=>{for(let i=q.h;i<q.t.length;i++)if(q.t[i]<Tmeas&&q.v[i]>0){undW+=q.v[i];undLat+=(Tend-q.t[i])*q.v[i];}};
+  eq.forEach(scan);if(useISL)rq.forEach(scan);
+  const pct=p=>{let acc=0,tgt=p*delW;for(let b=0;b<=HB;b++){acc+=hist[b];if(acc>=tgt)return b+0.5;}return HB;};
+  const within=m=>{let acc=0;for(let b=0;b<m&&b<=HB;b++)acc+=hist[b];return genW>0?acc/genW:0;};
+  const meanLat=delW>0?latSum/delW/60:NaN;
+  const penLat=genW>0?(latSum+undLat+undW*6*3600+lostW*24*3600)/genW/60:0; // objective (min)
+  return {mode,genW,delW,undW,lostW,lost,meanLat,penLat,med:delW?pct(0.5):NaN,p90:delW?pct(0.9):NaN,
+    w30:within(30),w60:within(60),w180:within(180),hist,peakEO,peakR,days:P.days,gsTime,islTime,gsVol,islVol,genAll,delAll,rec:R_rec};
+}
+
+// ---------- optimizer ----------
+function candidates(P){const c=[];
+  for(const alt of [700,1000,1300,1600,2000,2500,3000,4000,5000])if(ssoInc(alt)!==null)for(let dL=0;dL<24;dL++)c.push({fam:'sso',alt,dL,ph:0});
+  for(const alt of [1000,2000,3000,5000,8000,12000,20000])c.push({fam:'eq',alt,ph:0});
+  const nR=Math.max(1,P.nRelay|0);
+  if(P.islRange>=GEO_MIN){const sps=nR===1?[0]:[30,45,60,90,120,150,180].filter(d=>d*nR<=360);for(let l1=-180;l1<180;l1+=10)for(const sp of sps)c.push({fam:'geo',l1,sp});}
+  return c;}
+function refineSet(b,nR){const c=[],phs=[0,1,2,3].map(i=>Math.round(i*90/nR));
+  if(b.fam==='sso'){for(let da=-300;da<=300;da+=100)for(let dd=-0.75;dd<=0.75;dd+=0.25)for(const ph of phs){const alt=b.alt+da;if(alt<600||ssoInc(alt)===null)continue;c.push({fam:'sso',alt,dL:((b.dL+dd)%24+24)%24,ph});}}
+  else if(b.fam==='eq'){for(let f=0.6;f<=1.5;f+=0.1)for(const ph of phs)c.push({fam:'eq',alt:Math.round(b.alt*f),ph});}
+  else{const w=x=>((x+180)%360+360)%360-180;for(let a=-10;a<=10;a+=5)for(let d=(b.sp?-10:0);d<=(b.sp?10:0);d+=5){const sp=b.sp+d;if(b.sp&&(sp<10||sp*nR>360))continue;c.push({fam:'geo',l1:w(b.l1+a),sp});}}
+  return c;}
+function objective(m,P){if(P.obj==='del')return -m.delW;if(P.obj==='p90')return m.delW?m.p90+(m.undW/m.genW)*1e4:1e9;if(P.obj==='w60')return -m.w60;return m.penLat;}
+function* optimize(P){ // generator: yields progress, returns results
+  const Po=Object.assign({},P,{days:P.optDays,tail:0.5});const E=eoGeometry(Po,P.optDt);const mode=P.objMode;
+  const all=[],C=candidates(P);let i=0;
+  for(const c of C){c.g=1;const R=relayGeometry(E,Po,c),m=simulate(E,R,Po,mode,false);c.score=objective(m,Po);c.m=summ(m);all.push(c);if(++i%4===0)yield 0.75*i/C.length;}
+  const fams=['sso','eq','geo'],best={};
+  for(const f of fams){const fc=all.filter(c=>c.fam===f).sort((a,b)=>a.score-b.score);if(!fc.length)continue;let b=fc[0];
+    const rs=refineSet(b,Math.max(1,Po.nRelay|0));let j=0;
+    for(const c of rs){const R=relayGeometry(E,Po,c),m=simulate(E,R,Po,mode,false);c.score=objective(m,Po);c.m=summ(m);if(c.score<b.score)b=c;if(++j%4===0)yield 0.75+0.25*(fams.indexOf(f)+j/rs.length)/3;}
+    best[f]=b;}
+  return {all,best};
+}
+function summ(m){return {penLat:m.penLat,meanLat:m.meanLat,p90:m.p90,delW:m.delW,genW:m.genW,w60:m.w60,undW:m.undW};}
+
+
+</script>
+<script src="ds/lib/react.production.min.js"></script>
+<script src="ds/lib/react-dom.production.min.js"></script>
+<script src="ds/bundle.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS=3,DT=30,SC=['gs','oisl','hyb'],SCN={gs:'GS only',oisl:'OISL only',hyb:'Hybrid'},SCOL={gs:'var(--s1)',oisl:'var(--s2)',hyb:'var(--s3)'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=x=>Math.round(x).toLocaleString('en-US'),f1=x=>x.toFixed(1),f2=x=>x.toFixed(2);
+const hm=h=>{h=((h%24)+24)%24;const H=Math.floor(h+1e-9),M=Math.round((h-H)*60);return String(H).padStart(2,'0')+':'+String(M%60).padStart(2,'0');};
+const fmtLat=m=>!isFinite(m)?'—':m<90?Math.round(m)+' min':(m/60).toFixed(1)+' h';
+const TB=g=>g/8000,GB=g=>g/8;
+// ---------- colours resolved from CSS ----------
+const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+const C={};function readColors(){for(const n of ['bg','ink','mut','rule','panel','acc','s1','s2','s3','ocean','land','night','orbit','lines','nominal']){probe.style.color='var(--'+n+')';C[n]=getComputedStyle(probe).color;}}
+readColors();
+// ---------- inputs ----------
+const NUM=['imgRate','imgCap','tasking','sunEl','latMax','latMin','dlRate','islRate','islRange','nTerm','eoStore','relayStore','setupOpt','setupRF','nAnt','elMask','eoAlt','ltdn','days','rAlt','rdL','rPh','rL1','rSp','nRelay'];
+const DEFV={};NUM.forEach(id=>DEFV[id]=$(id).getAttribute('value'));
+const DEFGS=['sva','hyd'],DEFGW=['sva','hyd'];
+const gsBody=$('gsBody');
+gsBody.innerHTML=STATIONS.map(s=>`<tr><td>${esc(s.name)}</td><td><input type="checkbox" id="gs-${s.id}" aria-label="${esc(s.name)} X-band"></td><td><input type="checkbox" id="gw-${s.id}" aria-label="${esc(s.name)} relay gateway"></td></tr>`).join('');
+function setDefaultsGS(){STATIONS.forEach(s=>{$('gs-'+s.id).checked=DEFGS.includes(s.id);$('gw-'+s.id).checked=DEFGW.includes(s.id);});}
+setDefaultsGS();
+function fmtOut(id,v){const u=$(id).dataset.u;
+  if(id==='ltdn')return hm(v);
+  if(id==='rdL'){const lt=+$('ltdn').value+12+v;return v.toFixed(2).replace(/\.?0+$/,'')+' h · LTAN '+hm(lt);}
+  if(id==='rL1')return v<0?(-v)+'°W':v+'°E';
+  if(id==='eoStore'||id==='relayStore')return v>=1000?(v/1000).toFixed(2)+' TB':v+' GB';
+  if(u==='km')return f0(v)+' km';
+  if(id==='nTerm'||id==='nAnt')return String(v);
+  const s=String(v).replace('-','−');return (u==='°'||u==='°N')?s+u:s+' '+u;}
+function syncOut(id){const el=$(id),o=el.parentElement.querySelector('output');if(o)o.textContent=fmtOut(id,+el.value);}
+NUM.forEach(syncOut);
+// ---------- state ----------
+let relay={fam:'sso',alt:1500,dL:11.5,ph:90},relaySrc='optimized',optDeb=0;
+let P=null,E=null,R=null,Ekey='',Rkey='',res=null,k=0,view='map',scn='hyb',playing=false,optRes=null,optToken=0,optInputs='';
+function readP(){const v=id=>+$(id).value;let gsMask=0,gwMask=0;
+  STATIONS.forEach((s,i)=>{if($('gs-'+s.id).checked)gsMask|=1<<i;if($('gw-'+s.id).checked)gwMask|=1<<i;});
+  const [obj,objMode]=$('objSel').value.split('-');
+  return {nEO:NS,eoAlt:v('eoAlt'),ltdn:v('ltdn'),eoPhase:0,season:$('season').value,days:v('days'),tail:0.5,elMask:v('elMask'),sunEl:v('sunEl'),latMin:v('latMin'),latMax:v('latMax'),
+    landOnly:$('landOnly').checked,imgCap:v('imgCap'),imgRate:v('imgRate'),tasking:v('tasking'),eoStore:v('eoStore')*8,relayStore:v('relayStore')*8,gsMask,gwMask,nAnt:v('nAnt'),
+    setupRF:v('setupRF'),setupOpt:v('setupOpt'),dlRate:v('dlRate'),islRate:v('islRate'),islRange:v('islRange'),rrRange:v('islRange'),atmo:100,nTerm:v('nTerm'),rrOn:$('rrOn').checked,nRelay:v('nRelay'),dualPol:$('dualPol').checked,obj,objMode,optDays:1.5,optDt:60};}
+function optSig(p){const q=Object.assign({},p);delete q.days;return JSON.stringify(q);}
+function relayToCtl(){$('fam').value=relay.fam;if(relay.fam!=='geo'){$('rAlt').value=relay.alt;$('rPh').value=relay.ph||0;}if(relay.fam==='sso')$('rdL').value=relay.dL;
+  if(relay.fam==='geo'){$('rL1').value=relay.l1;$('rSp').value=relay.sp||60;}showFam();['rAlt','rdL','rPh','rL1','rSp'].forEach(syncOut);}
+function ctlToRelay(){const f=$('fam').value;if(f==='geo')relay={fam:'geo',l1:+$('rL1').value,sp:nRel()>1?+$('rSp').value:0};
+  else if(f==='eq')relay={fam:'eq',alt:+$('rAlt').value,ph:+$('rPh').value};
+  else{let a=+$('rAlt').value;if(ssoInc(a)===null){a=5800;$('rAlt').value=a;syncOut('rAlt');}relay={fam:'sso',alt:a,dL:+$('rdL').value,ph:+$('rPh').value};}}
+function nRel(){return +$('nRelay').value;}
+function showFam(){const f=$('fam').value;document.querySelectorAll('#g-relay .ctl[class*="fam-"]').forEach(el=>el.style.display=el.classList.contains('fam-'+f)?'':'none');
+  $('rAlt').max=f==='sso'?5800:36000;if(f==='geo'&&nRel()<2)$('spCtl').style.display='none';$('rSp').max=nRel()>1?Math.floor(360/nRel()/2.5)*2.5:180;}
+// ---------- main run ----------
+function runMain(){P=readP();
+  const ek=JSON.stringify([P.eoAlt,P.ltdn,P.season,P.days,P.elMask,P.sunEl,P.latMin,P.latMax,P.landOnly,P.imgCap]);
+  if(ek!==Ekey){E=eoGeometry(P,DT);Ekey=ek;Rkey='';}
+  const rk=JSON.stringify([relay,P.islRange,P.gwMask,P.elMask,P.nRelay]);if(rk!==Rkey){R=relayGeometry(E,P,relay);Rkey=rk;}
+  res={};for(const m of SC)res[m]=simulate(E,R,P,m,true);
+  $('tSlider').max=E.N-1;if(k>=E.N)k=0;
+  $('optStale').textContent=optRes&&optInputs!==optSig(P)?'Inputs changed since the last optimization. Re-optimize to update the relay orbit.':'';
+  renderAll();save();}
+let deb=0;function schedule(){clearTimeout(deb);deb=setTimeout(runMain,120);}
+// ---------- text readouts ----------
+function relayInfo(c){const p=P||readP();
+  if(c.fam==='geo'){const n=P?P.nRelay:nRel(),ls=[];for(let i=0;i<n;i++)ls.push(fmtOut('rL1',((c.l1+i*(c.sp||0)+180)%360+360)%360-180));return {short:`GEO at ${ls.join(', ')}`,inc:0};}
+  const a=RE+c.alt,per=2*Math.PI/nMot(c.alt)/60;
+  if(c.fam==='eq')return {short:`Equatorial, ${f0(c.alt)} km`,per,inc:0};
+  const i=ssoInc(c.alt)*R2D;return {short:`SSO ${f0(c.alt)} km, LTAN ${hm(p.ltdn+12+c.dL)}`,per,inc:i};}
+function planeNote(c){const p=P||readP();const ie=ssoInc(p.eoAlt),oe=p.ltdn*15*D2R;
+  const n=(O,i)=>[Math.sin(O)*Math.sin(i),-Math.cos(O)*Math.sin(i),Math.cos(i)];
+  const n1=n(oe,ie);let n2;if(c.fam==='sso')n2=n(oe+c.dL*15*D2R,ssoInc(c.alt));else if(c.fam==='eq')n2=[0,0,1];else return 'Parked over fixed longitudes: each GEO relay keeps about half of the LEO shell in view continuously. It needs long-range terminals, and a gateway in view of each slot or a crosslink to a relay that has one.';
+  const ang=Math.acos(Math.max(-1,Math.min(1,n1[0]*n2[0]+n1[1]*n2[1]+n1[2]*n2[2])))*R2D;
+  if(ang>150)return `Its plane is ${f0(180-ang)}° off the EO plane but flies the opposite way (counter-rotating). Each relay sweeps past each EO satellite about twice per orbit, so contacts are short and frequent.`;
+  if(ang<30)return `Nearly co-planar with the EO satellites (${f0(ang)}° apart), flying the same way. Relays drift slowly past each satellite, giving long but infrequent contacts.`;
+  return `Its plane crosses the EO plane at ${f0(ang)}°. Contacts happen near the two crossing points.`;}
+function renderText(){const g=res.gs,o=res.oisl,h=res.hyb,d=P.days;
+  const share=m=>m.genW?m.delW/m.genW*100:0;
+  let t;
+  if(h.meanLat<g.meanLat-1)t=`Adding the ${P.nRelay}-relay OISL cuts mean data latency from ${fmtLat(g.meanLat)} to ${fmtLat(h.meanLat)}`;
+  else t=`At these settings the relays barely change latency: ${fmtLat(g.meanLat)} with ground stations, ${fmtLat(h.meanLat)} with relays added`;
+  if(share(g)<99&&share(h)>share(g)+1)t+=`, and gets ${f0(share(h))} % of imaged data down versus ${f0(share(g))} %`;
+  $('headline').textContent=t;
+  $('sub').textContent=`3 EO satellites at ${f0(P.eoAlt)} km image ${f2(TB(g.genW/d))} TB a day under this day-in-the-life. Relay-only path: mean latency ${fmtLat(o.meanLat)}. Relay constellation: ${P.nRelay} × ${relayInfo(relay).short} (${relaySrc}), ${f1(P.dlRate*(P.dualPol?2:1))} Gbps relay downlink.`;
+  renderReadouts();
+  let img=0;const N=E.N,lim=Math.floor(d*86400/DT);for(let s=0;s<NS;s++)for(let j=0;j<lim;j++)img+=E.img[s*N+j];
+  $('genRead').innerHTML=`Each satellite images <b class="num">${f0(img*DT/60/NS/d)} min</b> a day and generates <b class="num">${f0(GB(g.genW/NS/d))} GB</b> a day. Whole constellation: <b class="num">${f2(TB(g.genW/d))} TB/day</b>.`;
+  const ri=relayInfo(relay),gr=P.dlRate*(P.dualPol?2:1);
+  $('gwHint').textContent=`Gateways have one antenna per relay. Relay downlink: ${f1(gr)} Gbps (${P.dualPol?'dual-pol, 2 × '+f1(P.dlRate):'single-pol'}); EO X-band: ${f1(P.dlRate)} Gbps.`;
+  $('relayRead').innerHTML=`<b>${esc(relaySrc==='optimized'?'Optimized':'Manual')}:</b> ${P.nRelay} relay${P.nRelay>1?'s':''}, ${esc(ri.short)}${ri.per?`, i = ${f1(ri.inc)}°, period ${f0(ri.per)} min`:''}. ${esc(planeNote(relay))}`;}
+// ---------- voidlabs components ----------
+const VL=window.Voidlabs,RE_=window.React,RD=window.ReactDOM,hh=RE_?RE_.createElement:null;let roRoot=null;
+function latParts(m){if(!isFinite(m))return ['—',''];return m<90?[String(Math.round(m)),'min']:[(m/60).toFixed(1),'h'];}
+function renderReadouts(){if(!VL||!RD)return;if(!roRoot)roRoot=RD.createRoot($('readouts'));
+  roRoot.render(hh(RE_.Fragment,null,SC.map(m=>{const [v,u]=latParts(res[m].meanLat);return hh('div',{key:m,style:{'--k':SCOL[m]}},hh(VL.Telemetry,{label:'Mean latency · '+SCN[m],value:v,unit:u,detail:f0(res[m].w60*100)+' % within 1 h'}));})));}
+function mountBrand(){if(!VL||!RD)return;
+  RD.createRoot($('navRoot')).render(hh(VL.NavBar,{homeHref:'../',links:[{label:'Results',href:'#kpis',current:true},{label:'Ground track',href:'#viz'},{label:'Timeline',href:'#tl'},{label:'Charts',href:'#charts'},{label:'Relay orbit',href:'#opt'},{label:'Method',href:'#method'}]}));
+  RD.createRoot($('heroBg')).render(hh(VL.OrbitField,{height:380,x:0.8,y:0.5}));
+  document.querySelectorAll('.dividerRoot').forEach(el=>RD.createRoot(el).render(hh(VL.OrbitDivider)));
+  RD.createRoot($('gtRoot')).render(hh(VL.GroundTrack,{height:150,position:0.7}));
+  RD.createRoot($('symRoot')).render(hh(VL.Logo,{variant:'symbol',size:32,title:'voidlabs'}));}
+mountBrand();
+// ---------- KPI table ----------
+function kpis(){const rows=[
+ ['Mean latency',m=>m.meanLat,fmtLat,-1],['Median latency',m=>m.med,fmtLat,-1],['90th-percentile latency',m=>m.p90,fmtLat,-1],
+ ['Delivered within 1 h',m=>m.w60*100,v=>f0(v)+' %',1],['Delivered within 3 h',m=>m.w180*100,v=>f0(v)+' %',1],
+ ['Delivered per day',m=>TB(m.delW/P.days),v=>f2(v)+' TB',1],['Lost to full storage',m=>m.genW?m.lostW/m.genW*100:0,v=>v<0.05?'0 %':f1(v)+' %',-1],
+ ['Undelivered after tail',m=>m.genW?m.undW/m.genW*100:0,v=>v<0.05?'0 %':f1(v)+' %',-1],
+ ['Peak storage used per EO sat',m=>GB(m.peakEO),v=>f0(v)+' GB',-1],['Peak relay buffer',m=>GB(m.peakR),v=>v?f0(v)+' GB':'—',0],
+ ['X-band time per sat per day',m=>m.gsTime/3600/NS/(P.days+P.tail),v=>v?f1(v)+' h':'—',0],['ISL time per sat per day',m=>m.islTime/3600/NS/(P.days+P.tail),v=>v?f1(v)+' h':'—',0]];
+  let s=`<thead><tr><th>Metric</th>${SC.map(m=>`<th><span class="key k${SC.indexOf(m)+1}"></span>${SCN[m]}</th>`).join('')}</tr></thead><tbody>`;
+  const csv=[['Metric',...SC.map(m=>SCN[m])]];
+  for(const [name,fn,fmt,dir] of rows){const vals=SC.map(m=>fn(res[m]));let bi=-1;
+    if(dir){const ok=vals.map(v=>isFinite(v)?v:(dir<0?1e12:-1e12));const best=dir<0?Math.min(...ok):Math.max(...ok);if(ok.filter(v=>Math.abs(v-best)<1e-6).length<3)bi=ok.findIndex(v=>Math.abs(v-best)<1e-6);}
+    const flt=name.startsWith('Lost')||name.startsWith('Undelivered');s+=`<tr><td>${name}</td>${vals.map((v,i)=>`<td class="${i===bi?'best':''}${flt&&v>=0.05?' fault':''}">${fmt(v)}</td>`).join('')}</tr>`;csv.push([name,...vals.map(fmt)]);}
+  $('kpiTable').innerHTML=s+'</tbody>';kpiCSV=csv.map(r=>r.join(',')).join('\n');}
+let kpiCSV='';
+// ---------- charts ----------
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.style.display='none';}
+function niceMax(v){if(!(v>0))return 1;const p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p;}
+const charts={};
+function lineChart(id,cfg){const fig=$(id),svg=fig.querySelector('svg');charts[id]={cfg,svg};
+  const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const nar=W<520,m={l:nar?46:62,r:10,t:10,b:26},iw=W-m.l-m.r,ih=H-m.t-m.b;
+    let ym=0;cfg.series.forEach(s=>s.ys.forEach(v=>{if(v>ym)ym=v;}));ym=cfg.ymax||niceMax(ym*1.05);
+    const X=x=>m.l+x/cfg.xmax*iw,Y=y=>m.t+ih-y/ym*ih;charts[id].X=X;charts[id].m=m;charts[id].ih=ih;
+    let s='';if(cfg.shade!=null&&cfg.shade<cfg.xmax)s+=`<rect class="shade" x="${X(cfg.shade)}" y="${m.t}" width="${X(cfg.xmax)-X(cfg.shade)}" height="${ih}"/>`;
+    for(let i=0;i<=4;i++){const v=ym*i/4;s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${cfg.yf(v)}</text>`;}
+    const xs=cfg.xstep||12,nt=Math.floor(cfg.xmax/xs);for(let i=0;i<=nt;i++){const v=i*xs;if(nar&&i%2)continue;s+=`<text class="tk" x="${X(v)}" y="${H-8}" text-anchor="middle">${cfg.xf(v)}</text>`;}
+    cfg.series.forEach(sr=>{let d='';for(let i=0;i<sr.ys.length;i++)d+=(i?'L':'M')+X(cfg.xs[i]).toFixed(1)+','+Y(Math.min(sr.ys[i],ym)).toFixed(1);
+      s+=`<path d="${d}" fill="none" stroke="${sr.color}" stroke-width="2" stroke-linejoin="round" ${sr.dash?'stroke-dasharray="5 4"':''}/>`;});
+    if(cfg.time)s+=`<line class="cur" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink-muted)" stroke-width="1"/>`;
+    s+=`<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/>`;
+    svg.innerHTML=s;moveCursor(id);
+    const hit=svg.querySelector('.hit'),xh=svg.querySelector('.xh');
+    hit.onpointermove=e=>{const r=svg.getBoundingClientRect(),xv=(e.clientX-r.left-m.l)/iw*cfg.xmax;let lo=0,hi=cfg.xs.length-1;while(hi-lo>1){const md=(lo+hi)>>1;if(cfg.xs[md]<xv)lo=md;else hi=md;}
+      const i=Math.abs(cfg.xs[lo]-xv)<Math.abs(cfg.xs[hi]-xv)?lo:hi;xh.setAttribute('x1',X(cfg.xs[i]));xh.setAttribute('x2',X(cfg.xs[i]));xh.setAttribute('visibility','visible');
+      showTip(e,`<div class="mut">${cfg.tf(cfg.xs[i])}</div>`+cfg.series.map(sr=>`<div class="tr"><span class="key" style="background:${sr.color}"></span><strong>${cfg.yf(sr.ys[i],1)}</strong><span class="mut">${esc(sr.name)}</span></div>`).join(''));};
+    hit.onpointerleave=()=>{xh.setAttribute('visibility','hidden');hideTip();};
+    if(cfg.time)hit.onclick=e=>{const r=svg.getBoundingClientRect(),xv=(e.clientX-r.left-m.l)/iw*cfg.xmax;setK(Math.round(xv*3600/DT));};};
+  charts[id].draw=draw;if(!charts[id].ro){charts[id].ro=new ResizeObserver(()=>charts[id].draw());charts[id].ro.observe(svg);}draw();}
+function moveCursor(id){const c=charts[id];if(!c||!c.cfg.time||!c.X)return;const l=c.svg.querySelector('.cur');if(!l)return;const x=c.X(k*DT/3600);l.setAttribute('x1',x);l.setAttribute('x2',x);}
+const tlab=h=>{const d=Math.floor(h/24)+1;return `Day ${d} ${hm(h%24)} UTC`;};
+function renderCharts(){const N=E.N,ds=Math.max(1,Math.floor(N/720)),xs=[],idx=[];for(let j=0;j<N;j+=ds){idx.push(j);xs.push((j+1)*DT/3600);}
+  const xmax=N*DT/3600,base={xs,xmax,shade:P.days*24,xf:v=>nar(v),tf:tlab,time:true,xstep:12};
+  function nar(v){return v%24===0?'D'+(v/24+1):hm(v%24).slice(0,2)+'h';}
+  const sumS=(rec,arr,n)=>idx.map(j=>{let s=0;for(let q=0;q<n;q++)s+=rec[arr][q*N+j];return s/8;});
+  const gbf=(v,t)=>v>=1000?(v/1000).toFixed(t?2:1)+' TB':f0(v)+(t?' GB':'');
+  lineChart('cStore',Object.assign({},base,{yf:gbf,series:SC.map(m=>({name:SCN[m],color:SCOL[m],ys:sumS(res[m].rec,'eoSt',NS)}))}));
+  lineChart('cRelay',Object.assign({},base,{yf:gbf,series:['oisl','hyb'].map(m=>({name:SCN[m],color:SCOL[m],ys:sumS(res[m].rec,'rSt',R.nR)}))}));
+  lineChart('cCum',Object.assign({},base,{yf:(v,t)=>(t?f2(v):f1(v))+(t?' TB':''),series:[{name:'Generated',color:'var(--mut)',dash:1,ys:idx.map(j=>TB(res.gs.rec.cumGen[j]))}].concat(SC.map(m=>({name:SCN[m],color:SCOL[m],ys:idx.map(j=>TB(res[m].rec.cumDel[j]))})))}));
+  // CDF
+  let xm=120;for(const m of SC){const r=res[m],tgt=0.995*r.delW;let a=0;for(let b=0;b<r.hist.length;b++){a+=r.hist[b];if(a>=tgt){xm=Math.max(xm,b);break;}}}
+  xm=Math.min(72*60,Math.ceil(xm*1.1/60)*60);const step=Math.max(1,Math.floor(xm/400)),cx=[];for(let b=0;b<=xm;b+=step)cx.push(b/60);
+  const cdf=m=>{const r=res[m],out=[];let a=0,b0=0;for(const x of cx){const b=Math.round(x*60);while(b0<b&&b0<r.hist.length){a+=r.hist[b0];b0++;}out.push(r.genW?a/r.genW*100:0);}return out;};
+  const xh=xm/60,xstep=xh<=4?0.5:xh<=8?1:xh<=24?3:12;
+  lineChart('cCdf',{xs:cx,xmax:xh,ymax:100,xstep,xf:v=>(xh<=4?v.toFixed(1):f0(v))+'h',tf:v=>'Within '+fmtLat(v*60),yf:(v,t)=>f0(v)+' %',series:SC.map(m=>({name:SCN[m],color:SCOL[m],ys:cdf(m)}))});}
+// ---------- gantt ----------
+const gsvg=$('gantt');let gGeom=null;
+function runs(test,N){const out=[];let st=-1;for(let j=0;j<=N;j++){const on=j<N&&test(j);if(on&&st<0)st=j;else if(!on&&st>=0){out.push([st,j]);st=-1;}}return out;}
+function drawGantt(){const W=gsvg.clientWidth,H=gsvg.clientHeight;if(!W||!res)return;const N=E.N,rec=res[scn].rec,lw=W<520?36:52,m={l:lw,r:10,t:6,b:22},iw=W-m.l-m.r;
+  const rows=[];for(let s=0;s<NS;s++)rows.push({lab:'EO'+(s+1),s});for(let r=0;r<R.nR;r++)rows.push({lab:'R'+(r+1),r});
+  const rh=(H-m.t-m.b)/rows.length,X=j=>m.l+j/N*iw;gGeom={X,m,iw,N};let s='';
+  if(P.days*86400/DT<N)s+=`<rect class="shade" x="${X(P.days*86400/DT)}" y="${m.t}" width="${X(N)-X(P.days*86400/DT)}" height="${H-m.t-m.b}"/>`;
+  const days=N*DT/86400;for(let h=0;h<=days*24;h+=6){const x=m.l+h/(days*24)*iw;s+=`<line class="grid" x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}"/>`;if(W>=520||h%12===0)s+=`<text class="tk" x="${x}" y="${H-6}" text-anchor="middle">${h%24===0?'D'+(h/24+1):h%24+'h'}</text>`;}
+  rows.forEach((rw,i)=>{const y=m.t+i*rh;s+=`<text class="tk" x="4" y="${y+rh/2+4}">${rw.lab}</text><line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y+rh}" y2="${y+rh}"/>`;
+    const bar=(r,yy,hh,col,title)=>`<rect x="${X(r[0])}" y="${yy}" width="${Math.max(1,X(r[1])-X(r[0]))}" height="${hh}" fill="${col}" rx="1"><title>${title} ${tlab(r[0]*DT/3600)} – ${hm(r[1]*DT/3600)}</title></rect>`;
+    if(rw.s!=null){const o=rw.s*N;
+      runs(j=>E.img[o+j],N).forEach(r=>s+=bar(r,y+3,rh*0.28,'var(--mut)','Imaging'));
+      runs(j=>rec.gs[o+j]>=0,N).forEach(r=>s+=bar(r,y+rh*0.36,rh*0.28,'var(--s1)','X-band'));
+      runs(j=>rec.isl[o+j]>=0,N).forEach(r=>s+=bar(r,y+rh*0.66,rh*0.28,'var(--s2)','ISL'));}
+    else{const o=rw.r*N;runs(j=>rec.rg[o+j],N).forEach(r=>s+=bar(r,y+4,rh*0.42,'var(--acc)','Gateway'));
+      runs(j=>rec.rr[o+j]>=0,N).forEach(r=>s+=bar(r,y+rh*0.55,rh*0.3,'var(--lines)','Crosslink'));}});
+  if(scn==='gs')s+=`<text class="tk" x="${m.l+8}" y="${m.t+rh*3.6}">Relays unused in the GS-only case</text>`;
+  s+=`<line id="gcur" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  gsvg.innerHTML=s;moveGcur();}
+function moveGcur(){const l=document.getElementById('gcur');if(l&&gGeom){const x=gGeom.X(k);l.setAttribute('x1',x);l.setAttribute('x2',x);}}
+gsvg.addEventListener('click',e=>{if(!gGeom)return;const r=gsvg.getBoundingClientRect();setK(Math.round((e.clientX-r.left-gGeom.m.l)/gGeom.iw*gGeom.N));});
+new ResizeObserver(()=>drawGantt()).observe(gsvg);
+// ---------- plate: map + globe ----------
+const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1,base=null,yaw=-2.2,pitch=0.35;
+const night=document.createElement('canvas');night.width=180;night.height=90;const nctx=night.getContext('2d'),nimg=nctx.createImageData(180,90);
+function sizeCv(){const r=$('plate').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr));base=null;drawFrame();}
+new ResizeObserver(sizeCv).observe($('plate'));
+const mx=lon=>(lon+180)/360*W,my=lat=>(90-lat)/180*H;
+function buildBase(){base=document.createElement('canvas');base.width=cv.width;base.height=cv.height;const b=base.getContext('2d');b.scale(dpr,dpr);
+  b.fillStyle=C.ocean;b.fillRect(0,0,W,H);b.strokeStyle=C.rule;b.lineWidth=0.6;
+  for(let l=-150;l<=180;l+=30){b.beginPath();b.moveTo(mx(l),0);b.lineTo(mx(l),H);b.stroke();}for(let l=-60;l<=60;l+=30){b.beginPath();b.moveTo(0,my(l));b.lineTo(W,my(l));b.stroke();}
+  b.fillStyle=C.land;for(const r of LANDRINGS){b.beginPath();for(let i=0;i<r.length;i+=2){const x=mx(r[i]),y=my(r[i+1]);i?b.lineTo(x,y):b.moveTo(x,y);}b.closePath();b.fill();}}
+function thetaAt(j){return Math.PI+WE*(j+0.5)*DT;}
+function relaySub(r,j){const N=E.N,o=(r*N+j)*3,x=R.rp[o],y=R.rp[o+1],z=R.rp[o+2],rr=Math.hypot(x,y,z);let lo=(Math.atan2(y,x)-thetaAt(j))*R2D;lo=((lo+180)%360+360)%360-180;return [Math.asin(z/rr)*R2D,lo];}
+function seg(c,x1,y1,x2,y2){if(Math.abs(x2-x1)>W/2){const s=x2>x1?-W:W;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2+s,y2);c.stroke();c.beginPath();c.moveTo(x1-s,y1);c.lineTo(x2,y2);c.stroke();}else{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();}}
+function track(c,pts){c.beginPath();let px=null;for(const [la,lo] of pts){const x=mx(lo),y=my(la);if(px===null||Math.abs(x-px)>W/2)c.moveTo(x,y);else c.lineTo(x,y);px=x;}c.stroke();}
+function circlePts(lat,lon,ang){const out=[],la=lat*D2R,lo=lon*D2R;for(let b=0;b<=360;b+=6){const br=b*D2R,l2=Math.asin(Math.sin(la)*Math.cos(ang)+Math.cos(la)*Math.sin(ang)*Math.cos(br));
+  let o2=lo+Math.atan2(Math.sin(br)*Math.sin(ang)*Math.cos(la),Math.cos(ang)-Math.sin(la)*Math.sin(l2));o2=((o2*R2D+180)%360+360)%360-180;out.push([l2*R2D,o2]);}return out;}
+function drawMap(){if(!base)buildBase();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(base,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
+  const N=E.N,j=k,dec=({mar:0,jun:23.44,sep:0,dec:-23.44})[P.season]*D2R,ls=-thetaAt(j);
+  const nc=C.night.match(/[\d.]+/g).map(Number),na=Math.round((nc[3]??0.3)*255);
+  for(let r=0;r<90;r++){const la=(89-2*r)*D2R;for(let c=0;c<180;c++){const lo=(-179+2*c)*D2R,se=Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(lo-ls),o=(r*180+c)*4;
+    nimg.data[o]=nc[0];nimg.data[o+1]=nc[1];nimg.data[o+2]=nc[2];nimg.data[o+3]=se<0?na:se<0.1?na*(1-se/0.1):0;}}
+  nctx.putImageData(nimg,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(night,0,0,W,H);
+  // station footprints
+  const ang=Math.acos(RE*Math.cos(P.elMask*D2R)/(RE+P.eoAlt))-P.elMask*D2R;
+  STATIONS.forEach((st,g)=>{const gs=P.gsMask>>g&1,gw=P.gwMask>>g&1;if(!gs&&!gw)return;
+    if(gs){ctx.strokeStyle=C.lines;ctx.globalAlpha=0.8;ctx.lineWidth=1;ctx.setLineDash([3,3]);track(ctx,circlePts(st.lat,st.lon,ang));ctx.setLineDash([]);ctx.globalAlpha=1;}
+    const x=mx(st.lon),y=my(st.lat);ctx.fillStyle=gs?C.s1:C.bg;ctx.strokeStyle=gw?C.acc:C.s1;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x+5,y+4);ctx.lineTo(x-5,y+4);ctx.closePath();ctx.fill();ctx.stroke();
+    if(W>520){ctx.fillStyle=C.ink;ctx.font='11px "IBM Plex Sans",sans-serif';ctx.fillText(st.name.split(' ')[0],x+7,y+4);}});
+  // tracks
+  const rec=res[scn].rec;
+  ctx.lineWidth=1.2;for(let s=0;s<NS;s++){const pts=[];for(let q=Math.max(0,j-190);q<=j;q++)pts.push([E.lat[s*N+q],E.lon[s*N+q]]);ctx.strokeStyle=C.lines;ctx.globalAlpha=0.7;track(ctx,pts);ctx.globalAlpha=1;}
+  const rel=scn!=='gs';const rper=relay.fam==='geo'?0:Math.round(2*Math.PI/(relay.fam==='eq'?nMot(relay.alt)-OMS:nMot(relay.alt))/DT);
+  if(rper){for(let r=0;r<R.nR;r++){const pts=[];for(let q=Math.max(0,j-Math.round(rper/Math.max(1,R.nR/2)));q<=j;q+=2)pts.push(relaySub(r,q));ctx.strokeStyle=C.orbit;ctx.lineWidth=2;ctx.globalAlpha=rel?0.9:0.3;track(ctx,pts);ctx.globalAlpha=1;ctx.lineWidth=1.2;}}
+  // links
+  const sp=[];for(let s=0;s<NS;s++)sp.push([mx(E.lon[s*N+j]),my(E.lat[s*N+j])]);const rpx=Array.from({length:R.nR},(_,r)=>r).map(r=>{const [la,lo]=relaySub(r,j);return [mx(lo),my(la)];});
+  ctx.lineWidth=2.2;
+  for(let s=0;s<NS;s++){const g=rec.gs[s*N+j];if(g>=0){ctx.strokeStyle=C.s1;seg(ctx,sp[s][0],sp[s][1],mx(STATIONS[g].lon),my(STATIONS[g].lat));}
+    const r=rec.isl[s*N+j];if(r>=0){ctx.strokeStyle=C.s2;ctx.setLineDash([6,4]);seg(ctx,sp[s][0],sp[s][1],rpx[r][0],rpx[r][1]);ctx.setLineDash([]);}}
+  if(rel){for(let r=0;r<R.nR;r++)if(rec.rg[r*N+j]){const m=R.rgs[r*N+j]&P.gwMask;const g=STATIONS.findIndex((_,i)=>m>>i&1);if(g>=0){ctx.strokeStyle=C.acc;seg(ctx,rpx[r][0],rpx[r][1],mx(STATIONS[g].lon),my(STATIONS[g].lat));}}
+    for(let r=0;r<R.nR;r++){const q=rec.rr[r*N+j];if(q>=0){ctx.strokeStyle=C.mut;ctx.setLineDash([2,4]);seg(ctx,rpx[r][0],rpx[r][1],rpx[q][0],rpx[q][1]);ctx.setLineDash([]);}}}
+  // sats
+  ctx.font='500 11px "IBM Plex Sans",sans-serif';
+  for(let r=0;r<R.nR;r++){const [x,y]=rpx[r];ctx.globalAlpha=rel?1:0.4;ctx.strokeStyle=C.orbit;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,9.5,0,7);ctx.stroke();ctx.fillStyle=C.ink;ctx.strokeStyle=C.bg;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=C.ink;ctx.fillText('R'+(r+1),x+9,y-6);ctx.globalAlpha=1;}
+  for(let s=0;s<NS;s++){const [x,y]=sp[s];if(E.img[s*N+j]){ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.setLineDash([2,2]);ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.stroke();ctx.setLineDash([]);}
+    ctx.fillStyle=C.ink;ctx.strokeStyle=C.bg;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,5.5,0,7);ctx.fill();ctx.stroke();ctx.fillText('EO'+(s+1),x+9,y+14);}}
+// globe
+function vproj(x,y,z,c){const cy=Math.cos(yaw),sy=Math.sin(yaw),x1=x*cy-y*sy,y1=x*sy+y*cy,cp=Math.cos(pitch),sp=Math.sin(pitch),up=z*cp-x1*sp,dp=x1*cp+z*sp;return [c.cx+y1*c.sc,c.cy-up*c.sc,dp];}
+function hidden(p,c){return p[2]<0&&((p[0]-c.cx)**2+(p[1]-c.cy)**2)<(RE*c.sc)**2;}
+function line3(c,a,b,n){let prev=null;for(let i=0;i<=n;i++){const t=i/n,p=vproj(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,c),h=hidden(p,c);if(prev&&!h&&!prev.h){ctx.beginPath();ctx.moveTo(prev.p[0],prev.p[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();}prev={p,h};}}
+function drawGlobe(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);const N=E.N,j=k,th=thetaAt(j);
+  const ra=relay.fam==='geo'?RGEO:RE+relay.alt,rmax=Math.max(E.a,ra)*1.04,c={cx:W/2,cy:H/2,sc:Math.min(W,H)/2/rmax*0.95};
+  const dec=({mar:0,jun:23.44,sep:0,dec:-23.44})[P.season]*D2R,sun=[Math.cos(dec),0,Math.sin(dec)],sp=vproj(sun[0]*RE,sun[1]*RE,sun[2]*RE,c);
+  const g=ctx.createRadialGradient(sp[0],sp[1],RE*c.sc*0.1,c.cx,c.cy,RE*c.sc*1.1);g.addColorStop(0,C.ocean);g.addColorStop(1,C.panel);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.cx,c.cy,RE*c.sc,0,7);ctx.fill();ctx.strokeStyle=C.rule;ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle=C.land;ctx.strokeStyle=C.land;for(const r of LANDRINGS){ctx.beginPath();let on=false,any=false;for(let i=0;i<r.length;i+=2){const la=r[i+1]*D2R,lo=r[i]*D2R+th,p=vproj(RE*Math.cos(la)*Math.cos(lo),RE*Math.cos(la)*Math.sin(lo),RE*Math.sin(la),c);
+      if(p[2]>0){on?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);on=true;any=true;}else on=false;}if(any){ctx.lineWidth=1.2;ctx.stroke();}}
+  // orbits
+  const ring=(a,raan,inc,col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;let prev=null;for(let i=0;i<=180;i++){const o=[0,0,0];orbPos(a,raan,inc,i*2*Math.PI/180,o,0);const p=vproj(o[0],o[1],o[2],c),h=hidden(p,c);
+    if(prev){ctx.globalAlpha=h||prev.h?0.15:0.8;ctx.beginPath();ctx.moveTo(prev.p[0],prev.p[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();}prev={p,h};}ctx.globalAlpha=1;};
+  ring(E.a,E.raan,E.inc,C.lines,1.2);
+  if(relay.fam==='geo')ring(RGEO,0,0,C.orbit,2);else ring(R.a,R.raan,R.inc,C.orbit,2);
+  const rec=res[scn].rec,ep=s=>{const o=(s*N+j)*3;return [E.pos[o],E.pos[o+1],E.pos[o+2]];},rp=r=>{const o=(r*N+j)*3;return [R.rp[o],R.rp[o+1],R.rp[o+2]];},gp=gi=>{const o=(gi*N+j)*3;return [E.gpos[o],E.gpos[o+1],E.gpos[o+2]];};
+  STATIONS.forEach((st,gi)=>{if(!((P.gsMask|P.gwMask)>>gi&1))return;const p=vproj(...gp(gi),c);if(p[2]<0)return;ctx.fillStyle=(P.gsMask>>gi&1)?C.s1:C.acc;ctx.beginPath();ctx.moveTo(p[0],p[1]-5);ctx.lineTo(p[0]+4,p[1]+3);ctx.lineTo(p[0]-4,p[1]+3);ctx.fill();});
+  ctx.lineWidth=2;
+  for(let s=0;s<NS;s++){const gI=rec.gs[s*N+j];if(gI>=0){ctx.strokeStyle=C.s1;line3(c,ep(s),gp(gI),8);}const r=rec.isl[s*N+j];if(r>=0){ctx.strokeStyle=C.s2;ctx.setLineDash([6,4]);line3(c,ep(s),rp(r),24);ctx.setLineDash([]);}}
+  if(scn!=='gs'){for(let r=0;r<R.nR;r++)if(rec.rg[r*N+j]){const m=R.rgs[r*N+j]&P.gwMask,gI=STATIONS.findIndex((_,i)=>m>>i&1);if(gI>=0){ctx.strokeStyle=C.acc;line3(c,rp(r),gp(gI),16);}}
+    for(let r=0;r<R.nR;r++){const q=rec.rr[r*N+j];if(q>=0){ctx.strokeStyle=C.mut;ctx.setLineDash([2,4]);line3(c,rp(r),rp(q),24);ctx.setLineDash([]);}}}
+  ctx.font='500 11px "IBM Plex Sans",sans-serif';
+  const dot=(p,col,sq,lab,ring)=>{if(hidden(p,c))return;ctx.fillStyle=col;ctx.strokeStyle=C.bg;ctx.lineWidth=2;if(sq){ctx.beginPath();ctx.arc(p[0],p[1],6,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle=C.orbit;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p[0],p[1],9.5,0,7);ctx.stroke();}else{ctx.beginPath();ctx.arc(p[0],p[1],5.5,0,7);ctx.fill();ctx.stroke();}
+    if(ring){ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p[0],p[1],10,0,7);ctx.stroke();}ctx.fillStyle=C.ink;ctx.fillText(lab,p[0]+9,p[1]-7);};
+  for(let r=0;r<R.nR;r++)dot(vproj(...rp(r),c),C.ink,1,'R'+(r+1));
+  for(let s=0;s<NS;s++)dot(vproj(...ep(s),c),C.ink,0,'EO'+(s+1),E.img[s*N+j]);
+  // sun marker
+  const dx=sp[0]-c.cx,dy=sp[1]-c.cy,dl=Math.hypot(dx,dy)||1,ex=c.cx+dx/dl*Math.min(W,H)*0.46,ey=c.cy+dy/dl*Math.min(W,H)*0.46;
+  ctx.fillStyle=C.mut;ctx.font='12px "IBM Plex Sans",sans-serif';ctx.textAlign='center';ctx.fillText(sp[2]>=0?'Sun (in front)':'Sun (behind)',ex,ey);ctx.textAlign='start';
+  ctx.fillText('Drag to rotate',10,H-10);}
+function drawFrame(){if(!res||!W)return;view==='map'?drawMap():drawGlobe();}
+let drag=null;cv.addEventListener('pointerdown',e=>{if(view!=='globe')return;drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*0.008;pitch=Math.max(-1.45,Math.min(1.45,pitch+(e.clientY-drag[1])*0.008));drag=[e.clientX,e.clientY];drawFrame();});
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+// ---------- time ----------
+function setK(v){k=Math.max(0,Math.min(E.N-1,v|0));$('tSlider').value=k;updTime();}
+function updTime(){const t=k*DT;$('tLabel').textContent=tlab(t/3600);drawFrame();moveGcur();Object.keys(charts).forEach(moveCursor);
+  const rec=res[scn].rec,N=E.N,parts=[];for(let s=0;s<NS;s++){let p=[];if(E.img[s*N+k])p.push('imaging');const g=rec.gs[s*N+k];if(g>=0)p.push('X-band to '+STATIONS[g].name);const r=rec.isl[s*N+k];if(r>=0)p.push('ISL to R'+(r+1)+' ('+f0(R.rng[(s*R.nR+r)*N+k])+' km)');if(p.length)parts.push('EO'+(s+1)+': '+p.join(', '));}
+  if(scn!=='gs')for(let r=0;r<R.nR;r++){if(rec.rg[r*N+k])parts.push('R'+(r+1)+': downlinking');const q=rec.rr[r*N+k];if(q>=0)parts.push('R'+(r+1)+' → R'+(q+1)+' crosslink');}
+  $('nowState').textContent=parts.length?'· '+parts.join(' · '):'· no links active';}
+$('tSlider').addEventListener('input',e=>setK(+e.target.value));
+let last=0;function loop(ts){if(!playing)return;if(last){const adv=(ts-last)/1000*(+$('speed').value)/DT;kf+=adv;if(kf>=E.N)kf=0;setK(Math.floor(kf));}last=ts;requestAnimationFrame(loop);}
+let kf=0;$('playBtn').onclick=()=>{playing=!playing;$('playBtn').textContent=playing?'Pause':'Play';$('playBtn').setAttribute('aria-label',playing?'Pause':'Play');if(playing){kf=k;last=0;requestAnimationFrame(loop);}};
+// ---------- optimizer UI ----------
+function scoreTxt(c,obj){const m=c.m;if(!m)return '—';if(obj==='del')return f2(TB(m.delW/1.5))+' TB/day';if(obj==='w60')return f0(m.w60*100)+' % within 1 h';if(obj==='p90')return fmtLat(m.p90);return fmtLat(m.penLat);}
+const FAMN={sso:'Sun-synchronous',eq:'Equatorial',geo:'Geostationary'};
+function bestOf(o){let b=null;for(const f in o.best)if(!b||o.best[f].score<b.score)b=o.best[f];return b;}
+function renderOpt(){if(!optRes){$('famTable').innerHTML='<tr><td class="mut">Optimizer running…</td></tr>';return;}
+  const obj=optRes.obj,bb=bestOf(optRes);
+  let s='<thead><tr><th>Family</th><th>Best orbit found</th><th style="text-align:right">Score</th><th></th></tr></thead><tbody>';
+  for(const f of ['sso','eq','geo']){const b=optRes.best[f];
+    if(!b){s+=`<tr><td>${FAMN[f]}</td><td class="mut" colspan="3">Not reachable: the ISL range (${f0(optRes.range)} km) is shorter than the ~35,200 km LEO–GEO distance. Pick the GEO-class terminal to include it.</td></tr>`;continue;}
+    const sel=JSON.stringify(stripC(b))===JSON.stringify(stripC(relay));
+    s+=`<tr class="${sel?'sel':''}"><td>${FAMN[f]}${b===bb?' <span class="mut">(best)</span>':''}</td><td>${esc(relayInfo(b).short)}${b.fam!=='geo'?', phase '+b.ph+'°':''}</td><td class="n">${scoreTxt(b,obj)}</td><td><button data-fam="${f}">${sel?'Flying':'Fly it'}</button></td></tr>`;}
+  $('famTable').innerHTML=s+'</tbody>';
+  $('famTable').querySelectorAll('button[data-fam]').forEach(bt=>bt.onclick=()=>{relay=stripC(optRes.best[bt.dataset.fam]);relaySrc=JSON.stringify(relay)===JSON.stringify(stripC(bb))?'optimized':'manual';relayToCtl();runMain();});
+  const on=$('objSel').selectedOptions[0].textContent;
+  $('optFoot').textContent=`Objective: ${on.toLowerCase()}. ${optRes.n} candidates flown. Scores come from a 1.5-day run at a 60 s step, so they differ slightly from the KPI table.`;
+  drawHM();}
+function stripC(c){if(!c)return c;const o={fam:c.fam};if(c.fam==='geo'){o.l1=c.l1;o.sp=c.sp||0;}else{o.alt=c.alt;o.ph=c.ph||0;if(c.fam==='sso')o.dL=c.dL;}return o;}
+const hmS=$('hm');function rampCol(t){const st=['#cce3fd','#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac','#0e3d7e'],x=Math.max(0,Math.min(1,t))*(st.length-1),i=Math.floor(x);return st[Math.min(i,st.length-1)];}
+function drawHM(){const W=hmS.clientWidth,H=hmS.clientHeight;if(!W||!optRes)return;const cs=optRes.all.filter(c=>c.fam==='sso'&&c.g);
+  const alts=[...new Set(cs.map(c=>c.alt))].sort((a,b)=>b-a),nar=W<520,m={l:nar?46:74,r:6,t:6,b:30},cw=(W-m.l-m.r)/24,ch=(H-m.t-m.b)/alts.length;
+  const sc=cs.map(c=>c.score).sort((a,b)=>a-b),lo=sc[0],hi=sc[Math.floor(sc.length*0.8)]||lo+1;
+  let s='';for(const c of cs){const x=m.l+c.dL*cw,y=m.t+alts.indexOf(c.alt)*ch,t=1-(c.score-lo)/(hi-lo||1);
+    s+=`<rect x="${x+1}" y="${y+1}" width="${Math.max(1,cw-2)}" height="${Math.max(1,ch-2)}" rx="2" style="fill:color-mix(in oklab,var(--nominal) ${Math.round(10+90*Math.max(0,Math.min(1,t)))}%,var(--surface))" data-i="${cs.indexOf(c)}" style="cursor:pointer"/>`;}
+  alts.forEach((a,i)=>s+=`<text class="tk" x="${m.l-6}" y="${m.t+i*ch+ch/2+4}" text-anchor="end">${nar?(a/1000)+'k':f0(a)+' km'}</text>`);
+  for(let d=0;d<24;d+=nar?6:3)s+=`<text class="tk" x="${m.l+d*cw+cw/2}" y="${H-14}" text-anchor="middle">${d}h</text>`;
+  s+=`<text class="tk" x="${m.l+12*cw}" y="${H-1}" text-anchor="middle">LTAN offset from the EO plane</text>`;
+  if(relay.fam==='sso'){const ai=alts.reduce((bi,a,i)=>Math.abs(a-relay.alt)<Math.abs(alts[bi]-relay.alt)?i:bi,0),di=Math.round(relay.dL)%24;s+=`<rect x="${m.l+di*cw}" y="${m.t+ai*ch}" width="${cw}" height="${ch}" fill="none" stroke="var(--orbit)" stroke-width="2.5" rx="3" pointer-events="none"/>`;
+    $('hmSel').textContent=' · red outline = orbit flying now';}else $('hmSel').textContent='';
+  hmS.innerHTML=s;
+  hmS.querySelectorAll('rect[data-i]').forEach(el=>{const c=cs[+el.dataset.i];
+    el.onpointermove=e=>showTip(e,`<div class="tr"><strong>${scoreTxt(c,optRes.obj)}</strong></div><div class="mut">${f0(c.alt)} km · LTAN ${hm(+$('ltdn').value+12+c.dL)} (offset ${c.dL} h)</div><div class="mut">Mean latency ${fmtLat(c.m.meanLat)} · ${f0(c.m.w60*100)} % within 1 h</div>`);
+    el.onpointerleave=hideTip;el.onclick=()=>{relay=stripC(c);relaySrc='manual';relayToCtl();runMain();};});}
+new ResizeObserver(()=>drawHM()).observe(hmS);
+function startOpt(apply){const tok=++optToken,p=readP(),gen=optimize(p);$('optBtn').disabled=true;
+  const step=()=>{if(tok!==optToken)return;const t0=performance.now();let r;do{r=gen.next();}while(!r.done&&performance.now()-t0<45);
+    if(!r.done){$('optProg').textContent='Searching… '+Math.round(r.value*100)+'%';setTimeout(step,0);return;}
+    optRes=Object.assign(r.value,{obj:p.obj,range:p.islRange,n:r.value.all.length});optInputs=optSig(p);$('optBtn').disabled=false;$('optProg').textContent='Done';
+    if(apply||relaySrc==='optimized'){relay=stripC(bestOf(optRes));relaySrc='optimized';relayToCtl();}runMain();renderOpt();};
+  $('optProg').textContent='Searching… 0%';setTimeout(step,30);}
+$('optBtn').onclick=()=>startOpt(true);
+// ---------- render ----------
+function renderAll(){$('ganttFig').style.minHeight=((NS+R.nR)*30+34)+'px';renderText();kpis();renderCharts();drawGantt();drawFrame();updTime();renderOpt();}
+// ---------- wiring ----------
+NUM.forEach(id=>$(id).addEventListener('input',()=>{syncOut(id);if(id==='ltdn')syncOut('rdL');
+  if(['rAlt','rdL','rPh','rL1','rSp'].includes(id)){ctlToRelay();relaySrc='manual';}
+  if(id==='nRelay'){showFam();ctlToRelay();clearTimeout(optDeb);optDeb=setTimeout(()=>startOpt(true),600);}
+  if(['imgRate','imgCap','tasking'].includes(id))document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed','false'));
+  if(id==='islRange')document.querySelectorAll('#rngPresets button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===+$(id).value)));
+  schedule();}));
+['landOnly','rrOn','season','objSel','dualPol'].forEach(id=>$(id).addEventListener('change',schedule));
+gsBody.addEventListener('change',()=>{base=null;schedule();});
+$('fam').addEventListener('change',()=>{const f=$('fam').value;if(f==='geo'&&+$('islRange').value<GEO_MIN){$('islRange').value=45000;syncOut('islRange');document.querySelectorAll('#rngPresets button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r==='45000')));}
+  if(f==='sso'&&+$('rAlt').value>5800){$('rAlt').value=1500;}if(f==='eq'&&+$('rAlt').value<800)$('rAlt').value=2000;showFam();syncOut('rAlt');ctlToRelay();relaySrc='manual';schedule();});
+const PRE={light:[0.6,8,50],typ:[1.2,10,70],heavy:[2.5,15,85],xheavy:[4,20,100]};
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{const [r,c,t]=PRE[b.dataset.p];$('imgRate').value=r;$('imgCap').value=c;$('tasking').value=t;['imgRate','imgCap','tasking'].forEach(syncOut);
+  document.querySelectorAll('#presets button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));schedule();});
+document.querySelectorAll('#rngPresets button').forEach(b=>b.onclick=()=>{$('islRange').value=b.dataset.r;syncOut('islRange');document.querySelectorAll('#rngPresets button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));schedule();});
+$('vMap').onclick=()=>{view='map';$('vMap').setAttribute('aria-pressed','true');$('vGlobe').setAttribute('aria-pressed','false');$('plate').classList.remove('globe');};
+$('vGlobe').onclick=()=>{view='globe';$('vGlobe').setAttribute('aria-pressed','true');$('vMap').setAttribute('aria-pressed','false');$('plate').classList.add('globe');};
+document.querySelectorAll('#scnSeg button').forEach(b=>b.onclick=()=>{scn=b.dataset.s;document.querySelectorAll('#scnSeg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawGantt();updTime();});
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(kpiCSV);$('copyMsg').textContent='Copied';}catch(e){$('copyMsg').textContent='Copy blocked by the browser';}};
+$('resetBtn').onclick=()=>{try{localStorage.removeItem('oislDemo2');}catch(e){}NUM.forEach(id=>{$(id).value=DEFV[id];syncOut(id);});setDefaultsGS();$('landOnly').checked=true;$('rrOn').checked=true;$('season').value='mar';$('objSel').value='lat-oisl';
+  document.querySelectorAll('#presets button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.p==='typ')));document.querySelectorAll('#rngPresets button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.r==='5500')));
+  relay={fam:'sso',alt:1500,dL:11.5,ph:90};relaySrc='optimized';$('dualPol').checked=true;relayToCtl();base=null;runMain();startOpt(true);};
+function save(){try{const st={v:{},c:{},relay,relaySrc,season:$('season').value,obj:$('objSel').value};NUM.forEach(id=>st.v[id]=$(id).value);
+  ['landOnly','rrOn','dualPol'].forEach(id=>st.c[id]=$(id).checked);STATIONS.forEach(s=>{st.c['gs-'+s.id]=$('gs-'+s.id).checked;st.c['gw-'+s.id]=$('gw-'+s.id).checked;});localStorage.setItem('oislDemo2',JSON.stringify(st));}catch(e){}}
+function restore(){try{const st=JSON.parse(localStorage.getItem('oislDemo2')||'null');if(!st)return;NUM.forEach(id=>{if(st.v[id]!=null){$(id).value=st.v[id];syncOut(id);}});
+  Object.keys(st.c).forEach(id=>{if($(id))$(id).checked=st.c[id];});$('season').value=st.season||'mar';$('objSel').value=st.obj||'lat-oisl';if(st.relay){relay=st.relay;relaySrc=st.relaySrc||'manual';}
+  document.querySelectorAll('#rngPresets button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===+$('islRange').value)));
+  const pr=Object.keys(PRE).find(p=>PRE[p][0]==+$('imgRate').value&&PRE[p][1]==+$('imgCap').value&&PRE[p][2]==+$('tasking').value);document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===pr)));}catch(e){}}
+const mq=matchMedia('(prefers-color-scheme: dark)');const recolor=()=>{readColors();base=null;drawFrame();};mq.addEventListener('change',recolor);new MutationObserver(recolor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(innerWidth<980)['g-links','g-gs','g-relay'].forEach(id=>$(id).open=false);
+restore();relayToCtl();runMain();startOpt(false);
+}
+
+</script>
+</body>
+</html>

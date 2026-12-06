@@ -27,7 +27,7 @@ jobs:
           URL="${{ steps.pages.outputs.base_url }}"
           URL="${URL%/}"
           cd _site
-          sed -i "s|__SITE_URL__|$URL|g" index.html 404.html sitemap.xml robots.txt site.webmanifest
+          sed -i "s|__SITE_URL__|$URL|g" index.html 404.html sitemap.xml robots.txt site.webmanifest oisl-demo/index.html
           echo "Site URL: $URL"
           ! grep -rn "__SITE_URL__" . || (echo "Unreplaced placeholder" && exit 1)
       - uses: actions/upload-pages-artifact@v3
