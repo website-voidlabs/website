@@ -79,7 +79,6 @@ const count = jobs.length;
         manufacturing services that go with them. These are the roles we are hiring for now.
       </p>
     </div>
-    <DS name="GroundTrack" props={{ height: 200 }} />
   </section>
 
   <section class="sec" id="open-roles" aria-labelledby="roles-h">
@@ -104,14 +103,18 @@ const count = jobs.length;
   <section class="sec" id="faq" aria-labelledby="faq-h">
     <div class="wrap">
       <h2 class="display-l" id="faq-h">Applying to voidlabs</h2>
-      <dl class="faq">
+      <div class="faq">
         {faq.map((f) => (
-          <div>
-            <dt class="heading-3">{f.q}</dt>
-            <dd class="body-lg">{f.a}</dd>
-          </div>
+          <details>
+            <summary>
+              <h3 class="heading-3">{f.q}</h3>
+              <svg class="vl-icon faq-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <p class="body-lg">{f.a}</p>
+          </details>
         ))}
-      </dl>
+      </div>
     </div>
   </section>
 
@@ -121,13 +124,19 @@ const count = jobs.length;
 <style>
   .careers-head { padding-top: var(--space-7); }
   .careers-head h1 { margin-top: var(--space-5); }
-  .careers-head .lead { margin-bottom: var(--space-7); }
+  .careers-head .lead { margin-bottom: 0; }
   .roles-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-5); }
   .roles-head h2 { margin-bottom: 0; }
   .roles { border-bottom: 1px solid var(--line); }
   .roles-empty { border-top: 1px solid var(--ink); padding-top: var(--space-6); }
   .roles-empty .body-lg { margin-top: var(--space-3); color: var(--ink-muted); }
   .faq { margin: var(--space-6) 0 0; border-top: 1px solid var(--ink); max-width: 880px; }
-  .faq > div { padding-block: var(--space-5); border-bottom: 1px solid var(--line); }
-  .faq dd { margin: var(--space-2) 0 0; color: var(--ink-muted); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-5); cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .faq summary h3 { margin: 0; }
+  .faq-arrow { flex: none; color: var(--ink); transition: transform var(--duration-fast) var(--ease-standard); }
+  .faq details[open] .faq-arrow { transform: rotate(180deg); }
+  .faq details p { margin: 0; padding-bottom: var(--space-5); color: var(--ink-muted); max-width: 72ch; }
 </style>
