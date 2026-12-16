@@ -1,0 +1,14 @@
+---
+/**
+ * Draft marker for the About page and other pages waiting on client input.
+ * kind="fact": a fact we don't have yet. kind="copy": text we wrote that the client must approve.
+ * Search the codebase for "<Tbc" to find every open item.
+ */
+interface Props { kind?: 'fact' | 'copy' }
+const { kind = 'fact' } = Astro.props;
+---
+<span class="tbc label">{kind === 'copy' ? 'Suggested copy · client to confirm' : 'Client to confirm'}</span>
+
+<style>
+  .tbc { display: inline-block; padding: 2px var(--space-2); border-radius: 2px; background: var(--kapton-soft); color: var(--kapton-ink); white-space: nowrap; vertical-align: middle; }
+</style>

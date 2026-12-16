@@ -1,0 +1,50 @@
+---
+/**
+ * Long-term vision: four steps, each drawn as the moon at a point on the logo's orbit
+ * (36.5° tilt, 2px orbit). Used on the About page.
+ */
+const vision = [
+  { n: '01', title: 'Deployers', text: 'Releasing satellites into orbit', moon: [47.9, 10.3] },
+  { n: '02', title: 'Intersatellite communication constellation', text: 'Real time ground connectivity for satellites', moon: [13.1, 40.5], link: { href: '/oisl-demo/', label: 'OISL vs GS demo' } },
+  { n: '03', title: 'Orbital transfer vehicles', text: 'Taking satellites from one orbit to another', moon: [63.0, 7.4] },
+  { n: '04', title: 'Satellite servicing', text: 'Servicing satellites in orbit', moon: [20.2, 52.8] },
+];
+---
+  <section class="sec" id="vision" aria-labelledby="vision-h">
+    <div class="wrap">
+      <p class="label">Roadmap</p>
+      <h2 class="display-l" id="vision-h">Long-term vision</h2>
+      <div class="vision">
+        {vision.map((v) => (
+          <article>
+            <svg viewBox="0 0 80 60" width="96" height="72" aria-hidden="true">
+              <ellipse cx="40" cy="30" rx="34" ry="13.12" transform="rotate(-36.5 40 30)" fill="none" stroke="var(--orbit)" stroke-width="2" />
+              <circle cx="40" cy="30" r="9" fill="currentColor" />
+              <circle cx={v.moon[0]} cy={v.moon[1]} r="3.6" fill="currentColor" />
+            </svg>
+            <span class="data vision-n">{v.n}</span>
+            <h3 class="heading-3">{v.title}</h3>
+            <p>{v.text}</p>
+            {v.link && <p class="vision-link"><a class="vl-link" href={v.link.href}>{v.link.label}</a></p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+
+<style>
+  .vision { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); margin-top: var(--space-7); }
+  .vision svg { display: block; margin-bottom: var(--space-5); color: var(--ink); }
+  .vision-n { display: block; border-top: 1px solid var(--ink); padding-top: var(--space-4); }
+  .vision h3 { margin-block: var(--space-1) var(--space-2); }
+  .vision p { color: var(--ink-muted); }
+  .vision-link { margin-top: var(--space-2); }
+
+  @media (max-width: 860px) {
+    .vision { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .vision { grid-template-columns: 1fr; }
+  }
+</style>

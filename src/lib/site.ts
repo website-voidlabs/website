@@ -45,7 +45,7 @@ export const nav: NavLink[] = [
   { label: 'Problem', href: '/#problem' },
   { label: 'Deployers', href: '/#product' },
   { label: 'Services', href: '/#services' },
-  { label: 'Vision', href: '/#vision' },
+  { label: 'About', href: '/about/' },
   { label: 'OISL demo', href: '/oisl-demo/' },
   { label: 'Careers', href: '/careers/' },
 ];

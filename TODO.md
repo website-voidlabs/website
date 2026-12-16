@@ -6,7 +6,7 @@ Source: *Void Labs Quotation Revised.pdf* (scope) and *voidlabs design system.pd
 - Stack: Astro (static output) · Hosting: Vercel (changed from Cloudflare Pages on 16 Dec 2026) · URLs: routes (`/about`)
 - Jobs: managed in a Google Sheet; site rebuilds on change · Applications: Apps Script → Sheet + Drive
 - `/oisl-demo` kept, outside the 4–5 page count
-- Analytics: Cloudflare Web Analytics (cookieless)
+- Analytics: Vercel Web Analytics (cookieless; changed from Cloudflare on 16 Dec 2026)
 - Theme: light (Vacuum) default + auto dark (Void) via `prefers-color-scheme`
 - Design system source: `voidlabs-design-system/` (verified complete)
 
@@ -17,7 +17,8 @@ Source: *Void Labs Quotation Revised.pdf* (scope) and *voidlabs design system.pd
 - [ ] Domain DNS access (voidlabs.tech?) and hosting decision
 - [ ] Google account access (Sheets/Drive for careers, Search Console); Bing Webmaster account
 - [x] Design system source files: `tokens.css`, `components/bundle.css`, `components/bundle.js`, all logo/symbol/graphics SVGs, fonts
-- [x] Analytics tool choice → Cloudflare Web Analytics
+- [x] Analytics tool choice → Vercel Web Analytics (`@vercel/analytics`, in `src/layouts/Base.astro`)
+- [ ] Enable Web Analytics in the Vercel project (Analytics tab → Enable)
 - [x] 50% advance received
 
 ## 1. Foundation

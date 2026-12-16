@@ -18,7 +18,8 @@ export default defineConfig({
     sitemap({
       // /oisl-demo/ is a static page in public/, so Astro does not discover it on its own.
       customPages: [`${site}/oisl-demo/`],
-      filter: (page) => !page.includes('/404'),
+      // /about/ stays out until its draft markers are gone (draft in src/pages/about.astro).
+      filter: (page) => !page.includes('/404') && !page.endsWith('/about/'),
     }),
   ],
 });

@@ -1,0 +1,230 @@
+---
+/**
+ * About voidlabs. Sections follow what launch and satellite companies use on their About pages
+ * (Exolaunch, ISISPACE, Dhruva Space, Pixxel): intro, key facts, story, mission and values,
+ * what we do, long-term vision, leadership, and a careers call to action.
+ *
+ * DRAFT: facts we don't have yet are marked with <Tbc />, and copy we wrote for the client to approve
+ * with <Tbc kind="copy" />. While `draft` is true the page is noindex and left out of the sitemap
+ * (astro.config.mjs). Set it to false once every marker is gone.
+ */
+import Base from '../layouts/Base.astro';
+import DS from '../components/DS.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Vision from '../components/Vision.astro';
+import Tbc from '../components/Tbc.astro';
+import MissionAnimation from '../components/MissionAnimation.astro';
+import { company } from '../lib/site';
+
+const draft = true;
+
+const crumbs = [{ name: 'About', path: '/about/' }];
+
+const facts = [
+  { label: 'Founded', value: null },
+  { label: 'Headquarters', value: null },
+  { label: 'Team', value: null },
+  { label: 'What we build', value: 'Satellite deployers' },
+];
+
+const values = [
+  { title: 'Every gram counts', text: 'Mass we save on the deployer is mass our customers can fly. We design for it from the first sketch.' },
+  { title: 'Test until it is boring', text: 'Hardware earns trust on the shaker table and in the vacuum chamber, not in a slide deck.' },
+  { title: 'Own the whole mission', text: 'From the first interface meeting to separation in orbit, customers deal with one team.' },
+  { title: 'Say what we know', text: 'We share test data and open issues with customers as soon as we have them.' },
+];
+
+const work = [
+  { title: 'Satellite deployers', text: 'Modular composite deployers in several sizes, with a camera feed and deployment velocity measurement.', href: '/#product', link: 'See the deployer' },
+  { title: 'Services', text: 'Integration, mission management, satellite parts design and satellite manufacturing, bundled with the deployer.', href: '/#services', link: 'See our services' },
+  { title: 'Research', text: 'Optical intersatellite links for real-time connectivity between satellites and the ground.', href: '/oisl-demo/', link: 'Try the OISL demo' },
+];
+
+const leaders = [1, 2, 3];
+---
+<Base
+  title="About voidlabs | Lightweight satellite deployers"
+  description="voidlabs builds the lightest commercial satellite deployers on the market. Our story, mission, values and the team behind them."
+  breadcrumbs={crumbs}
+  noindex={draft}
+>
+  <section class="about-head" aria-labelledby="about-h">
+    <div class="wrap head-grid">
+      <div>
+        <Breadcrumbs items={crumbs} />
+        <h1 class="display-xl" id="about-h">We make the ride to orbit lighter</h1>
+        <p class="body-lg lead">
+          voidlabs builds some of the lightest commercial satellite deployers on the market. Less mass in the deployer
+          means more room, and lower cost, for the satellites that ride in it.
+        </p>
+        <p class="tbc-row"><Tbc kind="copy" /></p>
+      </div>
+      <MissionAnimation />
+    </div>
+  </section>
+
+  <section class="facts-sec" aria-label="voidlabs at a glance">
+    <div class="wrap">
+      <dl class="facts">
+        {facts.map((f) => (
+          <div>
+            <dt class="label">{f.label}</dt>
+            <dd class="heading-2">{f.value ?? <Tbc />}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec" id="story" aria-labelledby="story-h">
+    <div class="wrap split-story">
+      <div>
+        <p class="label">Our story</p>
+        <h2 class="display-l" id="story-h">Why voidlabs exists</h2>
+      </div>
+      <div class="story body-lg">
+        <p>
+          Every satellite rides to orbit inside a deployer, and today's deployers are heavy. On a launch priced by the
+          kilogram, that mass is paid for and never used.
+        </p>
+        <p>
+          We started voidlabs to change that. Our deployers are made of composites instead of metal, which makes them
+          some of the lightest on the market, and we qualification-test every design for high reliability.
+        </p>
+        <p class="muted">
+          How and when voidlabs started, who started it, and the moment that led to it. <Tbc />
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-raised" id="mission" aria-labelledby="mission-h">
+    <div class="wrap">
+      <p class="label">Mission</p>
+      <h2 class="display-l mission" id="mission-h">Make every kilogram on a launch count for the satellite, not the hardware around it.</h2>
+      <p class="tbc-row"><Tbc kind="copy" /></p>
+
+      <h3 class="heading-1 values-h">What we value</h3>
+      <div class="values">
+        {values.map((v, i) => (
+          <article>
+            <span class="data">{String(i + 1).padStart(2, '0')}</span>
+            <h4 class="heading-3">{v.title}</h4>
+            <p>{v.text}</p>
+          </article>
+        ))}
+      </div>
+      <p class="tbc-row"><Tbc kind="copy" /></p>
+    </div>
+  </section>
+
+  <section class="sec" id="what-we-do" aria-labelledby="work-h">
+    <div class="wrap">
+      <p class="label">What we do</p>
+      <h2 class="display-l" id="work-h">From the deployer to the mission</h2>
+      <div class="work">
+        {work.map((w) => (
+          <article>
+            <h3 class="heading-2">{w.title}</h3>
+            <p>{w.text}</p>
+            <p><a class="vl-link" href={w.href}>{w.link}</a></p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-wrap"><DS name="OrbitDivider" /></div>
+
+  <Vision />
+
+  <section class="sec sec-raised" id="team" aria-labelledby="team-h">
+    <div class="wrap">
+      <p class="label">Leadership</p>
+      <h2 class="display-l" id="team-h">The people behind voidlabs</h2>
+      <div class="team">
+        {leaders.map(() => (
+          <article>
+            <div class="portrait" aria-hidden="true">
+              <svg viewBox="0 0 80 60" width="80" height="60">
+                <ellipse cx="40" cy="30" rx="34" ry="13.12" transform="rotate(-36.5 40 30)" fill="none" stroke="var(--line-strong)" stroke-width="2" />
+                <circle cx="40" cy="30" r="9" fill="var(--line-strong)" />
+              </svg>
+            </div>
+            <h3 class="heading-3">Name</h3>
+            <p class="role label">Role</p>
+            <p>Two lines on their background and what they lead at voidlabs.</p>
+            <Tbc />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" data-theme="dark" aria-labelledby="cta-h">
+    <div class="wrap">
+      <h2 class="display-l" id="cta-h">Build what goes to orbit next</h2>
+      <p class="body-lg">We are hiring engineers and makers who want their work to fly.</p>
+      <div class="actions">
+        <a class="vl-btn vl-btn-primary vl-btn-lg" href="/careers/">See open roles</a>
+        <a class="vl-link body-lg" href={`mailto:${company.email}`}>Or write to {company.email}</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-head { padding-block: var(--space-7) var(--space-8); }
+  .head-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--space-7); align-items: center; }
+  .about-head h1 { margin-top: var(--space-5); }
+  .about-head .lead { margin-top: var(--space-5); color: var(--ink-muted); max-width: 60ch; }
+
+  .tbc-row { margin-top: var(--space-4); }
+
+  .facts-sec { border-block: 1px solid var(--line); }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+  .facts > div { padding: var(--space-6) var(--space-5) var(--space-6) 0; }
+  .facts > div + div { border-left: 1px solid var(--line); padding-left: var(--space-5); }
+  .facts dt { color: var(--ink-muted); }
+  .facts dd { margin: var(--space-2) 0 0; }
+
+  .split-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-7); }
+  .story p + p { margin-top: var(--space-4); }
+  .story .muted { color: var(--ink-muted); }
+
+  .mission { max-width: 22ch; }
+  .values-h { margin-top: var(--space-8); }
+  .values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); margin-top: var(--space-6); }
+  .values .data { display: block; border-top: 1px solid var(--ink); padding-top: var(--space-4); }
+  .values h4 { margin-block: var(--space-2); }
+  .values p { color: var(--ink-muted); }
+
+  .work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); margin-top: var(--space-7); }
+  .work article { border-top: 1px solid var(--ink); padding-top: var(--space-5); }
+  .work h3 { margin-bottom: var(--space-3); }
+  .work p { color: var(--ink-muted); }
+  .work p + p { margin-top: var(--space-4); }
+
+  .team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); margin-top: var(--space-7); }
+  .team article { background: var(--surface); border: 1px solid var(--line); padding: var(--space-5); }
+  .portrait { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--surface-raised); margin-bottom: var(--space-5); }
+  .team h3 { margin-bottom: var(--space-1); }
+  .team .role { color: var(--ink-muted); margin-bottom: var(--space-3); }
+  .team p:not(.role) { color: var(--ink-muted); margin-bottom: var(--space-4); }
+
+  .cta { background: var(--surface); color: var(--ink); padding-block: var(--space-9); }
+  .cta .body-lg { margin-top: var(--space-4); color: var(--ink-muted); }
+  .cta .actions { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; margin-top: var(--space-6); }
+
+  @media (max-width: 860px) {
+    .head-grid, .split-story { grid-template-columns: minmax(0, 1fr); }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .facts > div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .facts > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .work, .team { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .values { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

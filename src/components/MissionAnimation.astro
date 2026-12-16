@@ -1,0 +1,720 @@
+---
+/**
+ * MissionAnimation: a four-act engineering drawing for the About header.
+ *
+ *   ACT 1  Blueprint       0–4.5 s   deployer drawn, exploded, assembled; "lighter" mass comparison; CubeSat stowed
+ *   ACT 2  Launch & orbit  4.5–8 s   camera pulls back to a fairing cutaway; fairing opens; Earth rises; HUD
+ *   ACT 3  Deployment      8–13.5 s  door opens, spring fires, separation, origami panels, attitude control, glint
+ *   ACT 4  Constellation   13.5–18 s camera pulls far back; satellites pop onto orbital rings; dive back into the grid
+ *
+ * The markup below is the composed static frame (end of Act 3). It is what visitors see before the script
+ * loads, without JavaScript, and with reduced motion. The script (bottom) builds the GSAP timeline and
+ * resets everything to Act 1. All timings live in CONFIG in the script; colours are design-system tokens.
+ *
+ * Coordinate systems: #camera holds the scene in "scene units" (deployer around x 234–440, y 222–318).
+ * #earth is in its own layer (radius 1000, centred on 0,0) and #constellation uses viewBox units.
+ */
+
+/* Seeded random, so the starfield and dust are identical on every build and load. */
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rnd = mulberry32(20261216);
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+const stars = Array.from({ length: 64 }, () => ({ x: r1(rnd() * 720), y: r1(rnd() * 400), r: rnd() > 0.85 ? 1.1 : 0.7 }));
+
+/* Dust: points along the "conventional" ghost outline (x 218–456, y 204–334), each with its own drift. */
+const dust = Array.from({ length: 72 }, () => {
+  const side = Math.floor(rnd() * 4), t = rnd();
+  const [x, y] = side === 0 ? [218 + t * 238, 204] : side === 1 ? [456, 204 + t * 130] : side === 2 ? [218 + t * 238, 334] : [218, 204 + t * 130];
+  return { x: r1(x), y: r1(y), dx: r1((rnd() - 0.3) * 90), dy: r1((rnd() - 0.6) * 70) };
+});
+
+/* Earth graticule, in Earth units (radius 1000). Latitudes as chords near the top; longitudes as ellipses whose rx the script animates. */
+const R = 1000;
+const lats = [80, 70, 60, 48, 35, 20, 0].map((d) => { const y = -R * Math.sin((d * Math.PI) / 180); return { y: r1(y), w: r1(Math.sqrt(R * R - y * y)) }; });
+const longs = [0, 1, 2, 3, 4, 5];
+
+/* Act 4 rings (viewBox units, centred on Earth at 360,285) and the satellites on them. */
+const rings = [
+  { rx: 176, ry: 54, a: -24 }, { rx: 204, ry: 70, a: 16 }, { rx: 232, ry: 46, a: 58 }, { rx: 190, ry: 62, a: -66 },
+].map((r, i) => ({ ...r, i, d: `M ${360 - r.rx} 285 a ${r.rx} ${r.ry} 0 1 0 ${2 * r.rx} 0 a ${r.rx} ${r.ry} 0 1 0 ${-2 * r.rx} 0` }));
+const sats = [0, 1, 2, 3, 0, 1, 2, 3].map((ring, i) => ({ ring, start: r1((i * 0.137 + ring * 0.21) % 1) }));
+
+/* Solar panel geometry (scene units, satellite at home position: body x 270–420, y 240–300). */
+const cellGrid = (x: number, y: number, w: number, h: number) =>
+  [1, 2, 3, 4, 5].map((i) => `M ${r1(x + (w * i) / 6)} ${y} V ${y + h}`).join(' ') + ` M ${x} ${y + h / 2} H ${x + w}`;
+const vPanels = [
+  { id: 'panel-L1', y: 200, hinge: 239 }, { id: 'panel-L2', y: 160, hinge: 199 }, { id: 'panel-L3', y: 120, hinge: 159 },
+  { id: 'panel-R1', y: 302, hinge: 301 }, { id: 'panel-R2', y: 342, hinge: 341 }, { id: 'panel-R3', y: 382, hinge: 381 },
+];
+const hPanels = [{ id: 'panel-P1', x: 200, hinge: 269 }, { id: 'panel-P2', x: 422, hinge: 421 }];
+
+/* Exploded-view labels: text position and the leader line to its part. */
+const parts = [
+  { id: 'wall-top', label: 'Side wall', tx: 300, ty: 150, lx: 300, ly: 172 },
+  { id: 'endcap', label: 'End cap', tx: 120, ty: 236, lx: 170, ly: 262 },
+  { id: 'spring', label: 'Spring', tx: 150, ty: 330, lx: 208, ly: 290 },
+  { id: 'pusher', label: 'Pusher plate', tx: 250, ty: 352, lx: 284, ly: 300 },
+  { id: 'door', label: 'Door', tx: 512, ty: 236, lx: 502, ly: 256 },
+  { id: 'hinge', label: 'Hinge', tx: 512, ty: 180, lx: 502, ly: 190 },
+  { id: 'wall-bottom', label: 'Side wall', tx: 380, ty: 392, lx: 380, ly: 368 },
+];
+const ticks = [[237, 225], [237, 315], [262, 270], [268, 270], [440, 222], [300, 228], [380, 312]];
+
+const steps = [
+  { id: 'engineered', label: 'Engineered' }, { id: 'orbit', label: 'To orbit' }, { id: 'door', label: 'Door opens' },
+  { id: 'separation', label: 'Separation' }, { id: 'panels', label: 'Panels deploy' }, { id: 'constellation', label: 'Constellation' },
+];
+
+const story =
+  'Animated engineering drawing. A voidlabs satellite deployer is drawn, exploded and assembled, and shown to be lighter than a conventional deployer. ' +
+  'A CubeSat is loaded and the deployer rides to orbit inside a rocket fairing. In orbit the door opens, a spring ejects the satellite, its solar panels unfold ' +
+  'and it stabilises. Finally the view pulls back to a constellation of satellites circling Earth.';
+---
+<figure class="mission" data-mission>
+  <div class="stage" data-stage>
+    <svg viewBox="0 0 720 540" role="img" aria-label={story}>
+      <defs>
+        <pattern id="mx-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="12" cy="12" r="0.9" class="gridDot" />
+        </pattern>
+        <radialGradient id="mx-glint">
+          <stop offset="0" stop-color="var(--surface)" stop-opacity="0.85" />
+          <stop offset="1" stop-color="var(--surface)" stop-opacity="0" />
+        </radialGradient>
+        <clipPath id="mx-cells">
+          {vPanels.map((p) => <rect x="272" y={p.y} width="146" height="38" />)}
+          {hPanels.map((p) => <rect x={p.x} y="252" width="68" height="36" />)}
+        </clipPath>
+        <clipPath id="mx-earth-clip"><circle cx="0" cy="0" r={R} /></clipPath>
+        <clipPath id="mx-earth4-clip"><circle cx="360" cy="285" r="110" /></clipPath>
+        <mask id="mx-traj-mask" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000">
+          <path id="traj-reveal" d="M 444 270 C 540 272 640 290 790 338" stroke="#fff" stroke-width="8" fill="none" />
+        </mask>
+        <mask id="mx-track-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="540">
+          <path id="track-reveal" d="M 236 300 C 290 230 330 236 360 286 S 430 344 486 268" stroke="#fff" stroke-width="8" fill="none" />
+        </mask>
+      </defs>
+
+      <!-- PLANE 1: starfield -->
+      <g id="layer-stars" class="plane">
+        <g id="stars">{stars.map((s) => <circle cx={s.x} cy={s.y} r={s.r} class="star" />)}</g>
+      </g>
+
+      <!-- PLANE 2: Earth -->
+      <g id="layer-earth" class="plane">
+        <g id="earth" transform="translate(360 1420)">
+          <circle cx="0" cy="0" r={R} class="earth-disc" />
+          <g id="earth-grid" clip-path="url(#mx-earth-clip)">
+            {lats.map((l) => <line x1={-l.w} y1={l.y} x2={l.w} y2={l.y} class="graticule" />)}
+            {longs.map((i) => <ellipse cx="0" cy="0" rx={r1(R * Math.abs(Math.sin(((i * 30 + 15) * Math.PI) / 180)))} ry={R} class="graticule long" />)}
+          </g>
+        </g>
+      </g>
+
+      <!-- PLANE 3: the scene, inside the virtual camera -->
+      <g id="layer-scene" class="plane">
+        <g id="camera" transform="matrix(1.2 0 0 1.2 -230.4 -90)">
+          <rect id="grid" x="-1400" y="-1100" width="3600" height="2800" fill="url(#mx-grid)" style="opacity:0.5" />
+
+          <!-- ACT 1: construction lines and outline -->
+          <g id="construction" style="opacity:0">
+            <line x1="150" y1="222" x2="530" y2="222" class="s3" />
+            <line x1="150" y1="318" x2="530" y2="318" class="s3" />
+            <line x1="150" y1="270" x2="530" y2="270" class="s3" />
+            <line x1="234" y1="160" x2="234" y2="380" class="s3" />
+            <line x1="440" y1="160" x2="440" y2="380" class="s3" />
+          </g>
+          <rect id="outline" x="234" y="222" width="206" height="96" class="s1" fill="none" style="opacity:0" />
+
+          <!-- ACT 1: the conventional deployer, ghosted, and the dust it dissolves into -->
+          <g id="ghost" style="opacity:0">
+            <path d="M 218 204 H 456 V 334 H 218 Z M 230 216 V 322 H 444 V 216 Z" fill-rule="evenodd" class="ghost-fill" />
+            <text x="218" y="196" class="mono muted">CONVENTIONAL</text>
+          </g>
+          <g id="dust" style="opacity:0">{dust.map((d) => <circle cx={d.x} cy={d.y} r="1.1" data-dx={d.dx} data-dy={d.dy} class="dustDot" />)}</g>
+
+          <!-- ACT 2: fairing cutaway, upper stage and the rest of the stack -->
+          <g id="fairing" style="opacity:0">
+            <g id="stage">
+              <rect x="40" y="90" width="130" height="360" class="s1 fillS" />
+              <path d="M 40 150 H 170 M 40 390 H 170 M 70 90 V 450 M 140 90 V 450" class="s2" />
+              <path d="M 170 200 L 200 180 V 360 L 170 340 Z" class="s1 fillS" id="adapter" />
+            </g>
+            <g id="stack-other">
+              {[-150, 150].map((dy) => (
+                <g transform={`translate(0 ${dy})`}>
+                  <rect x="234" y="222" width="206" height="96" class="s1 fillS" />
+                  <path d="M 240 236 H 440 M 240 304 H 440" class="s2" />
+                  <line x1="440" y1="222" x2="440" y2="318" class="s1 door-stroke" />
+                </g>
+              ))}
+            </g>
+            <path id="fairing-left" d="M 200 270 V 70 H 470 C 590 70 680 170 704 270" class="s1" fill="none" />
+            <path id="fairing-right" d="M 200 270 V 470 H 470 C 590 470 680 370 704 270" class="s1" fill="none" />
+            <text x="470" y="58" class="mono muted" id="fairing-label">PAYLOAD FAIRING · CUTAWAY</text>
+          </g>
+
+          <!-- ACT 3: trajectory (dashed, revealed through a mask that draws itself) -->
+          <path id="trajectory" d="M 444 270 C 540 272 640 290 790 338" class="traj" mask="url(#mx-traj-mask)" />
+
+          <!-- The voidlabs deployer -->
+          <g id="deployer">
+            <rect id="wall-top" x="234" y="222" width="206" height="6" class="s1 fillS" />
+            <rect id="wall-bottom" x="234" y="312" width="206" height="6" class="s1 fillS" />
+            <rect id="endcap" x="234" y="228" width="6" height="84" class="s1 fillS" />
+            <path id="rails" d="M 240 236 H 440 M 240 304 H 440" class="s2" />
+            <path id="spring" d="M 240 270 l 3 -14 l 3 28 l 3 -28 l 3 28 l 3 -28 l 3 28 l 4 -14" class="s1" fill="none" />
+            <rect id="pusher" x="262" y="244" width="6" height="52" class="s1 fillS" />
+            <line id="door" x1="440" y1="222" x2="440" y2="318" class="s1 door-stroke" transform="rotate(-115 440 222)" />
+            <circle id="hinge" cx="440" cy="222" r="3" class="s1 fillS" />
+          </g>
+
+          <!-- ACT 1 labels, ticks and the mass comparison -->
+          <g id="labels" style="opacity:0">
+            {parts.map((p) => (
+              <g class="part-label" data-part={p.id}>
+                <line x1={p.lx} y1={p.ly} x2={p.tx + (p.tx > 400 ? 0 : 20)} y2={p.ty + 4} class="s2" />
+                <text x={p.tx} y={p.ty} class="mono">{p.label.toUpperCase()}</text>
+              </g>
+            ))}
+          </g>
+          <g id="ticks">{ticks.map(([x, y]) => <line x1={x - 5} y1={y - 5} x2={x + 5} y2={y + 5} class="tick" style="opacity:0" />)}</g>
+
+          <g id="mass" style="opacity:0">
+            <text x="234" y="356" class="mono muted">MASS</text>
+            <text x="234" y="376" class="mono muted">Conventional</text>
+            <line x1="330" y1="372" x2="440" y2="372" class="bar-ghost" />
+            <text x="448" y="376" class="mono muted" id="mass-conv">XX kg</text>
+            <text x="234" y="396" class="mono">voidlabs</text>
+            <line x1="330" y1="392" x2="440" y2="392" class="bar-red" id="mass-bar" />
+            <text x="448" y="396" class="mono red" id="mass-vl">XX kg</text>
+          </g>
+          <text id="mass-static" x="234" y="350" class="mono muted">MASS<tspan x="234" dy="18" class="red" id="mass-static-vl">voidlabs XX kg</tspan><tspan x="234" dy="18" id="mass-static-conv">conventional XX kg</tspan></text>
+
+          <!-- Hover: dimension callouts on the deployer -->
+          <g id="dims-deployer" class="dims" style="opacity:0">
+            <path d="M 234 206 V 198 M 440 206 V 198 M 234 202 H 440" class="s2" />
+            <text x="337" y="194" class="mono" text-anchor="middle" id="dim-length">L XXX mm</text>
+          </g>
+
+          <!-- The CubeSat. #sat carries position; #sat-roll carries tumble; #sat-fx carries click effects. -->
+          <g id="sat" transform="translate(260 30)">
+            <g id="speedlines" style="opacity:0">
+              <path d="M 196 256 H 236 M 180 270 H 232 M 200 284 H 236 M 188 296 H 226" class="s2" />
+            </g>
+            <g id="sat-roll">
+              <g id="sat-fx">
+                {vPanels.map((p) => (
+                  <g id={p.id} class="panel" data-hinge={p.hinge}>
+                    <rect x="272" y={p.y} width="146" height="38" class="cell" />
+                    <path d={cellGrid(272, p.y, 146, 38)} class="cell-grid" />
+                  </g>
+                ))}
+                {hPanels.map((p) => (
+                  <g id={p.id} class="panel" data-hinge={p.hinge}>
+                    <rect x={p.x} y="252" width="68" height="36" class="cell" />
+                    <path d={`M ${p.x + 17} 252 V 288 M ${p.x + 34} 252 V 288 M ${p.x + 51} 252 V 288 M ${p.x} 270 H ${p.x + 68}`} class="cell-grid" />
+                  </g>
+                ))}
+                <rect id="sat-body" x="270" y="240" width="150" height="60" class="s1 fillS" />
+                <path d="M 320 240 V 300 M 370 240 V 300" class="s2" />
+                <g id="thrusters">
+                  <rect x="266" y="238" width="4" height="4" class="fillInk" /><rect x="420" y="238" width="4" height="4" class="fillInk" />
+                  <rect x="266" y="298" width="4" height="4" class="fillInk" /><rect x="420" y="298" width="4" height="4" class="fillInk" />
+                </g>
+                <rect id="glint" x="150" y="40" width="140" height="140" fill="url(#mx-glint)" clip-path="url(#mx-cells)" style="opacity:0" />
+                <g id="rings">
+                  {[...vPanels.map((p) => [272, p.hinge]), [269, 270], [421, 270]].map(([x, y]) => <circle cx={x} cy={y} r="5" class="lock" style="opacity:0" />)}
+                </g>
+                <g id="puffs">
+                  {[[262, 242], [428, 242], [262, 298], [428, 298]].map(([x, y]) => (
+                    <g class="puff" style="opacity:0"><circle cx={x} cy={y} r="1.6" /><circle cx={x - 4} cy={y - 3} r="1.2" /><circle cx={x - 3} cy={y + 4} r="1" /></g>
+                  ))}
+                </g>
+                <g id="dims-sat" class="dims" style="opacity:0">
+                  <path d="M 270 316 V 324 M 420 316 V 324 M 270 320 H 420" class="s2" />
+                  <text x="345" y="336" class="mono" text-anchor="middle">3U CUBESAT · 10 × 10 × 34 cm</text>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+
+        <!-- ACT 4: constellation, in viewBox units around Earth's full disc -->
+        <g id="constellation" style="opacity:0">
+          <path id="groundtrack" d="M 236 300 C 290 230 330 236 360 286 S 430 344 486 268" class="track" clip-path="url(#mx-earth4-clip)" mask="url(#mx-track-mask)" />
+          {rings.map((r) => (
+            <g transform={`rotate(${r.a} 360 285)`}>
+              <ellipse cx="360" cy="285" rx={r.rx} ry={r.ry} class="ring" />
+              <path id={`ring-path-${r.i}`} d={r.d} fill="none" stroke="none" />
+              {sats.filter((s) => s.ring === r.i).map((s) => (
+                <g class="csat" data-ring={r.i} data-start={s.start}>
+                  <circle cx="0" cy="0" r="9" class="lock csat-pulse" />
+                  <circle cx="0" cy="0" r="3.6" class="csat-dot" />
+                </g>
+              ))}
+            </g>
+          ))}
+        </g>
+      </g>
+
+      <!-- PLANE 4: HUD (decorative, hidden from assistive tech) -->
+      <g id="layer-hud" class="plane" aria-hidden="true">
+        <g id="hud" style="opacity:0">
+          <text x="24" y="34" class="mono">T+ <tspan id="hud-t">00:00:00</tspan></text>
+          <text x="24" y="54" class="mono muted">ALT <tspan id="hud-alt" class="ink">000.0</tspan> km</text>
+          <text x="24" y="74" class="mono muted">VEL <tspan id="hud-vel" class="ink">0.00</tspan> km/s</text>
+          <rect x="138" y="22" width="30" height="16" rx="2" class="sim-chip" />
+          <text x="153" y="34" class="mono sim" text-anchor="middle">SIM</text>
+          <text id="hud-power" x="24" y="98" class="mono red" style="opacity:0">POWER POSITIVE</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <figcaption class="steps" data-steps>
+    <div class="track" aria-hidden="true"><span class="track-fill" data-fill></span></div>
+    <ol>
+      {steps.map((s) => (
+        <li>
+          <button type="button" class="step" data-step={s.id} aria-label={`Show: ${s.label}`}>
+            <span class="node" aria-hidden="true"></span>
+            <span class="step-label">{s.label}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  </figcaption>
+</figure>
+
+<script>
+  /* ======================================================================== CONFIG
+     Retime or reorder acts here. Times are seconds on the desktop loop. */
+  const CONFIG = {
+    scrollMode: false, // true: scrub the timeline with scroll (pinned ~150vh) instead of autoplaying
+    hoverTimeScale: 0.35,
+    mobileBreakpoint: 768,
+    mobileTimeScale: 1.35, // with the fairing sequence dropped, the loop runs ~12 s on mobile
+    acts: { blueprint: 0, orbit: 4.5, door: 8, separation: 9.3, panels: 10.6, constellation: 13.5, end: 18 },
+    /* Static frames for reduced motion (one per step) */
+    stills: { engineered: 4.0, orbit: 7.9, door: 8.9, separation: 10.5, panels: 13.4, constellation: 16.2 },
+    /* Mass comparison: replace with real figures (kg). Leave null to show "XX kg". */
+    mass: { conventional: null as number | null, voidlabs: null as number | null, ratio: 0.55 },
+    /* HUD target values (illustrative, marked SIM) */
+    hud: { alt: 408.6, vel: 7.66 },
+    ease: { snap: 'back.out(2.2)', door: 'back.out(1.6)', panel: 'power3.out', camera: 'power2.inOut' },
+  };
+
+  type Gsap = typeof import('gsap').gsap;
+
+  const root = document.querySelector<HTMLElement>('[data-mission]');
+  if (root) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = () => import('gsap').then(async (mod) => {
+      const gsap: Gsap = mod.gsap;
+      // Positions below are exact SVG coordinates: no origin compensation when pivots are set.
+      (mod.CSSPlugin as any).defaultSmoothOrigin = false;
+      const [{ DrawSVGPlugin }, { MotionPathPlugin }] = await Promise.all([import('gsap/DrawSVGPlugin'), import('gsap/MotionPathPlugin')]);
+      gsap.registerPlugin(DrawSVGPlugin, MotionPathPlugin);
+      build(gsap, root, reduced);
+    });
+    // Load GSAP only once the illustration is on screen.
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '200px' });
+    io.observe(root);
+  }
+
+  function build(gsap: Gsap, root: HTMLElement, reduced: boolean) {
+    const svg = root.querySelector('svg')!;
+    const $ = (sel: string) => svg.querySelector(sel) as SVGElement;
+    const $$ = (sel: string) => Array.from(svg.querySelectorAll(sel)) as SVGElement[];
+    const mobile = innerWidth < CONFIG.mobileBreakpoint;
+    const A = CONFIG.acts;
+
+    const cam = (s: number, fx: number, fy: number) => ({ x: 360 - fx * s, y: 270 - fy * s, scale: s });
+    const camera = $('#camera'), sat = $('#sat'), satRoll = $('#sat-roll'), door = $('#door');
+    const fmt = (n: number | null) => (n == null ? 'XX' : n.toFixed(1));
+
+    // The static-frame transforms in the markup are only for no-JS / pre-load. Clear them so GSAP starts clean.
+    ['#camera', '#earth', '#door', '#sat'].forEach((sel) => $(sel).removeAttribute('transform'));
+
+    // Hinges and pivots: every rotation/scale uses an explicit SVG-space origin.
+    gsap.set(camera, { svgOrigin: '0 0' });
+    gsap.set('#earth', { transformOrigin: '50% 50%' }); // scale around Earth's centre (its local 0,0)
+    gsap.set(door, { svgOrigin: '440 222' });
+    gsap.set('#spring', { svgOrigin: '240 270' });
+    gsap.set(satRoll, { svgOrigin: '345 270' });
+    gsap.set('#sat-fx', { svgOrigin: '345 270' });
+    $$('#construction line').forEach((l) => {
+      const x1 = +l.getAttribute('x1')!, y1 = +l.getAttribute('y1')!;
+      gsap.set(l, { svgOrigin: `${x1} ${y1}` });
+    });
+    $$('.panel').forEach((p) => {
+      const h = +p.dataset.hinge!, isH = p.id.startsWith('panel-P');
+      gsap.set(p, { svgOrigin: isH ? `${h} 270` : `345 ${h}` });
+    });
+    gsap.set('#fairing-left', { svgOrigin: '200 70' });
+    gsap.set('#fairing-right', { svgOrigin: '200 470' });
+    gsap.set('#mass-bar', { svgOrigin: '330 392' });
+    $$('.lock').forEach((c) => gsap.set(c, { transformOrigin: '50% 50%' }));
+
+    // Mass labels
+    const { conventional, voidlabs, ratio } = CONFIG.mass;
+    $('#mass-conv').textContent = `${fmt(conventional)} kg`;
+    $('#mass-static-vl').textContent = `voidlabs ${fmt(voidlabs)} kg`;
+    $('#mass-static-conv').textContent = `conventional ${fmt(conventional)} kg`;
+    const massRatio = conventional && voidlabs ? voidlabs / conventional : ratio;
+
+    // Earth's longitudes "rotate": each ellipse's rx follows |sin(phase)|.
+    const longs = $$('#earth-grid .long');
+    const globe = { phase: 0 };
+    const spinGlobe = () => longs.forEach((el, i) => el.setAttribute('rx', String(Math.abs(Math.sin(((globe.phase + i * 30 + 15) * Math.PI) / 180)) * 1000)));
+
+    // HUD counters
+    const hud = { t: 0, alt: 0, vel: 0 };
+    const hudT = $('#hud-t'), hudAlt = $('#hud-alt'), hudVel = $('#hud-vel');
+    const drawHud = () => {
+      const s = Math.floor(hud.t);
+      hudT.textContent = `00:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      hudAlt.textContent = hud.alt.toFixed(1).padStart(5, '0');
+      hudVel.textContent = hud.vel.toFixed(2);
+    };
+
+    const tl = gsap.timeline({ repeat: reduced || CONFIG.scrollMode ? 0 : -1, paused: true, defaults: { ease: 'power2.out' } });
+    // fromTo() normally applies its start values at once; here they must wait for their place in the timeline.
+    const fromTo = tl.fromTo.bind(tl);
+    (tl as any).fromTo = (t: any, from: any, to: any, at?: any) => fromTo(t, from, { immediateRender: false, ...to }, at);
+
+    /* ---------------------------------------------------------------- INITIAL STATE (Act 1, t = 0) */
+    tl.set(camera, cam(1, 340, 270), 0)
+      .set('#grid', { opacity: 0.5, scale: 1, svgOrigin: '340 270' }, 0)
+      .set('#construction', { opacity: 1 }, 0)
+      .set('#construction line', { scaleX: 0, scaleY: 0 }, 0)
+      .set('#outline', { opacity: 1, drawSVG: '0%' }, 0)
+      .set('#deployer', { opacity: 0 }, 0)
+      .set('#wall-top', { y: -46 }, 0).set('#wall-bottom', { y: 46 }, 0)
+      .set('#endcap', { x: -56 }, 0).set('#spring', { x: -30, scaleX: 1 }, 0).set('#pusher', { x: 22 }, 0)
+      .set(door, { rotation: 0, x: 62 }, 0).set('#hinge', { x: 62, y: -30 }, 0)
+      .set('#labels', { opacity: 0 }, 0).set('.part-label', { opacity: 1 }, 0)
+      .set('#ghost', { opacity: 0 }, 0).set('#dust', { opacity: 0 }, 0).set('#dust circle', { x: 0, y: 0, opacity: 1 }, 0)
+      .set('#mass', { opacity: 0 }, 0).set('#mass-bar', { scaleX: 1 }, 0).set('#mass-static', { opacity: 0 }, 0)
+      .set(sat, { x: 300, y: 0, opacity: 0 }, 0).set(satRoll, { rotation: 0 }, 0)
+      .set('.panel', { opacity: 0, scaleX: 1, scaleY: 1 }, 0)
+      .set('#panel-L1, #panel-L2, #panel-L3, #panel-R1, #panel-R2, #panel-R3', { scaleY: 0 }, 0)
+      .set('#panel-P1, #panel-P2', { scaleX: 0 }, 0)
+      .set('#speedlines', { opacity: 0 }, 0).set('#glint', { opacity: 0, x: 0, y: 0 }, 0)
+      .set('#traj-reveal', { drawSVG: '0%' }, 0)
+      .set('#fairing', { opacity: 0 }, 0).set('#fairing-left, #fairing-right', { rotation: 0, x: 0, y: 0, opacity: 1 }, 0)
+      .set('#stage, #stack-other', { x: 0, opacity: 1 }, 0)
+      .set('#earth', { x: 360, y: 1960, scale: 1 }, 0)
+      .set('#stars', { y: 0 }, 0)
+      .set('#hud', { opacity: 0 }, 0).set('#hud-power', { opacity: 0 }, 0)
+      .set('#constellation', { opacity: 0, scale: 1, svgOrigin: '360 285' }, 0)
+      .set('.ring', { drawSVG: '0%' }, 0).set('.csat', { opacity: 0 }, 0)
+      .set('#track-reveal', { drawSVG: '0%' }, 0)
+      .call(() => { Object.assign(hud, { t: 0, alt: 0, vel: 0 }); drawHud(); }, [], 0);
+
+    /* ---------------------------------------------------------------- ACT 1: BLUEPRINT */
+    tl.addLabel('engineered', A.blueprint)
+      .to('#construction line', { scaleX: 1, scaleY: 1, duration: 0.7, stagger: 0.08, ease: 'power3.inOut' }, 0.15)
+      .to('#outline', { drawSVG: '100%', duration: 0.8, ease: 'power2.inOut' }, 0.7)
+      .to('#outline', { opacity: 0, duration: 0.25 }, 1.45)
+      .to('#deployer', { opacity: 1, duration: 0.25 }, 1.4)
+      .to('#labels', { opacity: 1, duration: 0.3 }, 1.45)
+      .to('#construction', { opacity: 0.35, duration: 0.6 }, 1.5);
+    // Parts snap together one by one, each leaving a red tick.
+    const snaps: [string, gsap.TweenVars][] = [
+      ['#endcap', { x: 0 }], ['#wall-top', { y: 0 }], ['#wall-bottom', { y: 0 }], ['#spring', { x: 0 }],
+      ['#pusher', { x: 0 }], ['#hinge', { x: 0, y: 0 }], ['#door', { x: 0 }],
+    ];
+    const tickEls = $$('#ticks line');
+    snaps.forEach(([sel, vars], i) => {
+      const at = 1.9 + i * 0.12;
+      tl.to(sel, { ...vars, duration: 0.32, ease: CONFIG.ease.snap }, at)
+        .fromTo(tickEls[i], { opacity: 1 }, { opacity: 0, duration: 0.5, ease: 'power1.in' }, at + 0.28);
+      const label = svg.querySelector(`.part-label[data-part="${sel.slice(1)}"]`);
+      if (label) tl.to(label, { opacity: 0, duration: 0.2 }, at + 0.15);
+    });
+    // The "lighter" moment: ghost of a conventional deployer, mass counts down, ghost turns to dust.
+    const massCount = { v: conventional ?? 0 };
+    tl.to('#ghost', { opacity: 1, duration: 0.35 }, 2.6)
+      .to('#mass', { opacity: 1, duration: 0.3 }, 2.7)
+      .to('#mass-bar', { scaleX: massRatio, duration: 0.8, ease: 'power2.inOut' }, 2.9)
+      .fromTo(massCount, { v: conventional ?? 0 }, {
+        v: voidlabs ?? 0, duration: 0.8, ease: 'power2.inOut',
+        onUpdate: () => { $('#mass-vl').textContent = conventional && voidlabs ? `${massCount.v.toFixed(1)} kg` : 'XX kg'; },
+      }, 2.9)
+      .set('#dust', { opacity: 1 }, 3.5)
+      .to('#ghost', { opacity: 0, duration: 0.3 }, 3.5)
+      .to('#dust circle', {
+        x: (_: number, el: Element) => +(el as HTMLElement).dataset.dx!,
+        y: (_: number, el: Element) => +(el as HTMLElement).dataset.dy!,
+        opacity: 0, duration: 0.9, ease: 'power1.out', stagger: { each: 0.004, from: 'random' },
+      }, 3.5)
+      // The stowed CubeSat slides in along the rails; the door closes with a soft click.
+      .set(door, { rotation: -115 }, 3.3)
+      .to(sat, { x: 0, opacity: 1, duration: 0.7, ease: 'power3.out' }, 3.3)
+      .to(door, { rotation: 0, duration: 0.25, ease: 'power2.in' }, 4.0)
+      .to(camera, { x: '+=2', duration: 0.04, yoyo: true, repeat: 3, ease: 'none' }, 4.25)
+      .to('#mass, #labels, #construction', { opacity: 0, duration: 0.3 }, 4.2);
+
+    /* ---------------------------------------------------------------- ACT 2: LAUNCH & ORBIT */
+    tl.addLabel('orbit', A.orbit);
+    if (!mobile) {
+      tl.to('#fairing', { opacity: 1, duration: 0.4 }, A.orbit)
+        .to(camera, { ...cam(0.45, 380, 270), duration: 1.2, ease: CONFIG.ease.camera }, A.orbit)
+        // Fairing halves split on their hinges and tumble away.
+        .to('#fairing-left', { rotation: -28, duration: 0.6, ease: 'power2.in' }, 5.7)
+        .to('#fairing-right', { rotation: 28, duration: 0.6, ease: 'power2.in' }, 5.7)
+        .to('#fairing-left', { rotation: -70, x: -160, y: -420, opacity: 0, duration: 1.4, ease: 'power1.out' }, 6.3)
+        .to('#fairing-right', { rotation: 70, x: -160, y: 420, opacity: 0, duration: 1.4, ease: 'power1.out' }, 6.3)
+        .to('#fairing-label', { opacity: 0, duration: 0.3 }, 5.7)
+        .to('#stage', { x: -360, opacity: 0, duration: 1.4, ease: 'power1.in' }, 6.4)
+        .to('#stack-other', { x: -120, opacity: 0, duration: 1.2, ease: 'power1.in' }, 6.6)
+        .to(camera, { ...cam(1.1, 340, 270), duration: 1.3, ease: CONFIG.ease.camera }, 6.7);
+    } else {
+      tl.to(camera, { ...cam(0.7, 340, 270), duration: 0.8, ease: CONFIG.ease.camera }, A.orbit)
+        .to(camera, { ...cam(1.1, 340, 270), duration: 1, ease: CONFIG.ease.camera }, 6.4);
+    }
+    tl.to('#earth', { y: 1420, duration: 1.8, ease: 'power2.out' }, 5.0)
+      .to('#stars', { y: -14, duration: 3.5, ease: 'none' }, 4.5)
+      .to('#hud', { opacity: 1, duration: 0.4 }, 5.4)
+      .to(hud, { t: 214, alt: CONFIG.hud.alt, vel: CONFIG.hud.vel, duration: 2.6, ease: 'power1.out', onUpdate: drawHud }, 5.4)
+      .to(globe, { phase: 30, duration: A.end - 5, ease: 'none', onUpdate: spinGlobe }, 5.0);
+
+    /* ---------------------------------------------------------------- ACT 3: DEPLOYMENT */
+    tl.addLabel('door', A.door)
+      .to(door, { rotation: -115, duration: 0.7, ease: CONFIG.ease.door }, A.door)
+      .to(door, { rotation: -111, duration: 0.15, yoyo: true, repeat: 1, ease: 'sine.inOut' }, A.door + 0.72)
+      // Spring compresses, then fires.
+      .to('#spring', { scaleX: 0.8, duration: 0.15, ease: 'power2.in' }, 9.0)
+      .to('#pusher', { x: -4, duration: 0.15, ease: 'power2.in' }, 9.0)
+      .to('#spring', { scaleX: 1.2, duration: 0.1, ease: 'power3.out' }, 9.15)
+      .to('#pusher', { x: 6, duration: 0.1, ease: 'power3.out' }, 9.15)
+      .to('#spring', { scaleX: 1, duration: 0.25 }, 9.3)
+      .to('#pusher', { x: 0, duration: 0.25 }, 9.3)
+      .addLabel('separation', A.separation)
+      .to('#traj-reveal', { drawSVG: '100%', duration: 1.1, ease: 'power2.out' }, A.separation - 0.1)
+      .to(sat, { motionPath: { path: [{ x: 0, y: 0 }, { x: 120, y: 4 }, { x: 260, y: 30 }], curviness: 1.2 }, duration: 1.5, ease: 'power2.out' }, A.separation)
+      .to(satRoll, { rotation: 18, duration: 2.3, ease: 'none' }, A.separation) // ~8°/s tumble
+      .fromTo('#speedlines', { opacity: 1, x: 0 }, { opacity: 0, x: -30, duration: 0.6, ease: 'power1.in' }, A.separation + 0.05)
+      .to(camera, { ...cam(1, 560, 290), duration: 1.5, ease: CONFIG.ease.camera }, A.separation);
+    // Origami panels: three hinged segments per side unfold in a chain, then the perpendicular pair.
+    tl.addLabel('panels', A.panels);
+    const lockRings = $$('#rings .lock');
+    ['L', 'R'].forEach((side, s) => [1, 2, 3].forEach((n, k) => {
+      const at = A.panels + k * 0.12 + s * 0.04;
+      tl.to(`#panel-${side}${n}`, { opacity: 1, scaleY: 1, duration: 0.42, ease: CONFIG.ease.panel }, at)
+        .fromTo(lockRings[s * 3 + k], { opacity: 1, scale: 0.4 }, { opacity: 0, scale: 2.2, duration: 0.5, ease: 'power2.out' }, at + 0.36);
+    }));
+    tl.to('#panel-P1, #panel-P2', { opacity: 1, scaleX: 1, duration: 0.45, ease: CONFIG.ease.panel, stagger: 0.06 }, A.panels + 0.62)
+      .fromTo(lockRings.slice(6), { opacity: 1, scale: 0.4 }, { opacity: 0, scale: 2.2, duration: 0.5, stagger: 0.06 }, A.panels + 1.0);
+    // Attitude control: thruster puffs stop the tumble.
+    const puffs = $$('#puffs .puff');
+    [0, 0.25, 0.5].forEach((d, i) => {
+      tl.fromTo([puffs[i % 4], puffs[(i + 3) % 4]], { opacity: 1, scale: 0.4, transformOrigin: '50% 50%' }, { opacity: 0, scale: 1.8, duration: 0.35, ease: 'power1.out' }, 11.7 + d);
+    });
+    tl.to(satRoll, { rotation: 0, duration: 0.9, ease: 'power2.out' }, 11.75)
+      // Sun glint sweeps the cells once; power positive.
+      .fromTo('#glint', { opacity: 1, x: 0, y: 0 }, { x: 330, y: 330, duration: 0.9, ease: 'power1.inOut' }, 12.5)
+      .to('#glint', { opacity: 0, duration: 0.15 }, 13.3)
+      .to('#hud-power', { opacity: 1, duration: 0.1 }, 12.7)
+      .to('#hud-power', { opacity: 0, duration: 0.2 }, 13.7);
+
+    /* ---------------------------------------------------------------- ACT 4: CONSTELLATION */
+    tl.addLabel('constellation', A.constellation)
+      .to(camera, { ...cam(0.25, 560, 290), duration: 1.5, ease: CONFIG.ease.camera }, A.constellation)
+      .to('#deployer, #sat, #trajectory', { opacity: 0, duration: 0.6 }, A.constellation + 0.3)
+      .to('#earth', { x: 360, y: 285, scale: 0.11, duration: 1.5, ease: CONFIG.ease.camera }, A.constellation)
+      .to('#stars', { y: 0, duration: 1.5 }, A.constellation)
+      .to('#constellation', { opacity: 1, duration: 0.4 }, A.constellation + 0.8)
+      .to('.ring', { drawSVG: '100%', duration: 0.9, stagger: 0.12, ease: 'power2.inOut' }, A.constellation + 0.8);
+    const csats = $$('.csat');
+    csats.forEach((c, i) => {
+      const ringPath = `#ring-path-${c.dataset.ring}`, s0 = +c.dataset.start!;
+      const at = A.constellation + 1.1 + i * 0.18;
+      tl.set(c, { motionPath: { path: ringPath, align: ringPath, alignOrigin: [0.5, 0.5], start: s0, end: s0 } }, A.constellation)
+        .to(c, { opacity: 1, duration: 0.15 }, at)
+        .fromTo(c.querySelector('.csat-pulse')!, { opacity: 1, scale: 0.3, transformOrigin: '50% 50%' }, { opacity: 0, scale: 1.8, duration: 0.6 }, at)
+        .to(c, { motionPath: { path: ringPath, align: ringPath, alignOrigin: [0.5, 0.5], start: s0, end: s0 + 0.14 }, duration: A.end - at - 1.2, ease: 'none' }, at);
+    });
+    tl.to('#track-reveal', { drawSVG: '100%', duration: 1.4, ease: 'power1.inOut' }, A.constellation + 1.6)
+      .to('#hud', { opacity: 0, duration: 0.4 }, 16.4)
+      // Dive back into the grid: everything zooms past and the blueprint grid returns.
+      .to('#constellation', { scale: 2.6, opacity: 0, duration: 1.0, ease: 'power2.in' }, 16.8)
+      .to('#earth', { scale: 0.5, y: 900, duration: 1.0, ease: 'power2.in' }, 16.8)
+      .fromTo(camera, cam(0.25, 340, 270), { ...cam(1, 340, 270), duration: 1.2, ease: 'power2.inOut' }, 16.8)
+      .fromTo('#grid', { opacity: 0 }, { opacity: 0.5, duration: 1.0 }, 17.0)
+      .set('#earth', { y: 1960, scale: 1 }, A.end - 0.01)
+      .set({}, {}, A.end);
+
+    /* ---------------------------------------------------------------- STEP INDICATOR */
+    const ids = ['engineered', 'orbit', 'door', 'separation', 'panels', 'constellation'];
+    const times = ids.map((id) => tl.labels[id]);
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-step]'));
+    const fill = root.querySelector<HTMLElement>('[data-fill]')!;
+    const setActive = (i: number, complete = false) => {
+      buttons.forEach((b, k) => {
+        b.classList.toggle('is-active', k === i);
+        b.classList.toggle('is-done', complete || k < i);
+        b.setAttribute('aria-current', k === i ? 'step' : 'false');
+      });
+    };
+    // The fill reaches each (evenly spaced) node exactly when its label plays.
+    const updateSteps = () => {
+      const t = tl.time();
+      let i = times.length - 1;
+      while (i > 0 && t < times[i]) i--;
+      const next = i < times.length - 1 ? times[i + 1] : tl.duration();
+      const frac = (i + Math.min(1, (t - times[i]) / (next - times[i]))) / (times.length - 1);
+      fill.style.transform = `scaleX(${Math.min(1, frac)})`;
+      setActive(i);
+    };
+    tl.eventCallback('onUpdate', updateSteps);
+    if (import.meta.env.DEV) (window as any).__missionTl = tl; // dev-only hook for frame checks
+
+    buttons.forEach((b, i) => b.addEventListener('click', () => {
+      if (reduced) {
+        tl.seek((CONFIG.stills as Record<string, number>)[ids[i]], false);
+        fill.style.transform = 'scaleX(1)';
+        setActive(i, true);
+        return;
+      }
+      gsap.to(tl, { time: times[i], duration: 0.8, ease: 'power2.inOut', onStart: () => tl.pause(), onComplete: () => { if (!CONFIG.scrollMode) tl.play(); } });
+    }));
+
+    /* ---------------------------------------------------------------- REDUCED MOTION: composed static frame */
+    if (reduced) {
+      tl.seek(CONFIG.stills.panels, false);
+      gsap.set('#mass-static', { opacity: 1 });
+      gsap.set('#hud', { opacity: 1 });
+      fill.style.transform = 'scaleX(1)';
+      setActive(4, true);
+      root.classList.add('is-static');
+      return;
+    }
+
+    /* ---------------------------------------------------------------- PLAYBACK */
+    if (mobile) tl.timeScale(CONFIG.mobileTimeScale);
+    if (CONFIG.scrollMode) {
+      import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.create({ trigger: root, start: 'top top', end: '+=150%', pin: true, scrub: 1, animation: tl });
+      });
+    } else {
+      tl.play(0);
+      // Pause while off screen or while the tab is hidden.
+      let onScreen = true;
+      const sync = () => (onScreen && !document.hidden ? tl.resume() : tl.pause());
+      new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; sync(); }).observe(root);
+      document.addEventListener('visibilitychange', sync);
+    }
+
+    /* ---------------------------------------------------------------- DELIGHT: hover, click, parallax */
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    stage.addEventListener('mouseenter', () => {
+      gsap.to(tl, { timeScale: CONFIG.hoverTimeScale * (mobile ? CONFIG.mobileTimeScale : 1), duration: 0.4 });
+      gsap.to('.dims', { opacity: 1, duration: 0.3 });
+    });
+    stage.addEventListener('mouseleave', () => {
+      gsap.to(tl, { timeScale: mobile ? CONFIG.mobileTimeScale : 1, duration: 0.4 });
+      gsap.to('.dims', { opacity: 0, duration: 0.3 });
+    });
+    sat.style.cursor = 'pointer';
+    sat.addEventListener('click', () => {
+      if (tl.time() < A.door) return;
+      gsap.timeline()
+        .to('#sat-fx', { rotation: -24, duration: 0.25, ease: 'power2.out' })
+        .to('#sat-fx', { rotation: 0, duration: 0.8, ease: 'elastic.out(1, 0.45)' })
+        .fromTo('#sat-fx .cell', { opacity: 0.35 }, { opacity: 1, duration: 0.12, repeat: 3, yoyo: true }, 0);
+    });
+
+    if (!mobile) {
+      const planes = ['#layer-stars', '#layer-earth', '#layer-scene', '#layer-hud'].map((s) => $(s));
+      const depth = [2, 6, 12, 18];
+      const target = { x: 0, y: 0 }, current = { x: 0, y: 0 };
+      stage.addEventListener('pointermove', (e) => {
+        const r = stage.getBoundingClientRect();
+        target.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        target.y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      });
+      stage.addEventListener('pointerleave', () => { target.x = 0; target.y = 0; });
+      gsap.ticker.add(() => {
+        current.x += (target.x - current.x) * 0.08;
+        current.y += (target.y - current.y) * 0.08;
+        planes.forEach((p, i) => p.setAttribute('transform', `translate(${(current.x * depth[i]).toFixed(2)} ${(current.y * depth[i]).toFixed(2)})`));
+      });
+    }
+  }
+</script>
+
+<style>
+  .mission { margin: 0; }
+  .stage { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: hidden; }
+
+  /* Strokes: primary (ink, 1.75), secondary (line-strong, 1), construction (line, 0.75 dashed) */
+  svg :global(.s1) { stroke: var(--ink); stroke-width: 1.75; stroke-linejoin: round; }
+  svg :global(.s2) { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+  .s3 { stroke: var(--line-strong); stroke-width: 0.75; stroke-dasharray: 3 4; opacity: 0.7; }
+  svg :global(.fillS) { fill: var(--surface); }
+  .fillInk { fill: var(--ink); }
+  svg :global(.door-stroke) { stroke-width: 3; stroke-linecap: round; }
+  .gridDot { fill: var(--line-strong); opacity: 0.55; }
+  .star { fill: var(--line-strong); }
+  .earth-disc { fill: var(--surface-raised); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .graticule { fill: none; stroke: var(--line-strong); stroke-width: 0.75; stroke-dasharray: 1 5; vector-effect: non-scaling-stroke; opacity: 0.8; }
+  .ghost-fill { fill: var(--surface-well); stroke: var(--line-strong); stroke-width: 1; opacity: 0.9; }
+  .dustDot { fill: var(--line-strong); }
+  .traj { fill: none; stroke: var(--orbit); stroke-width: 1.75; stroke-dasharray: 5 6; stroke-linecap: round; }
+  .tick { stroke: var(--orbit); stroke-width: 2; stroke-linecap: round; }
+  .bar-ghost { stroke: var(--line-strong); stroke-width: 5; }
+  .bar-red { stroke: var(--orbit); stroke-width: 5; }
+  .cell { fill: var(--ink); stroke: var(--ink); stroke-width: 1; }
+  .cell-grid { stroke: var(--surface); stroke-width: 0.75; fill: none; opacity: 0.7; }
+  .lock { fill: none; stroke: var(--orbit); stroke-width: 1.5; }
+  .puff circle { fill: var(--line-strong); }
+  .ring { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+  .csat-dot { fill: var(--orbit); }
+  .track { fill: none; stroke: var(--orbit); stroke-width: 1.5; stroke-dasharray: 1 5; stroke-linecap: round; }
+  .sim-chip { fill: var(--orbit-soft); }
+
+  svg :global(.mono) { font-family: var(--font-mono); font-size: 13px; fill: var(--ink); letter-spacing: 0.02em; }
+  svg :global(.muted) { fill: var(--ink-muted); }
+  svg :global(.red), .sim { fill: var(--orbit-ink); }
+  svg :global(.ink) { fill: var(--ink); }
+  .sim { font-size: 10px; font-weight: 500; }
+
+  /* Step indicator */
+  .steps { position: relative; margin-top: var(--space-5); }
+  .steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .track { position: absolute; left: calc(100% / 12); right: calc(100% / 12); top: 7px; height: 1px; background: var(--line); }
+  .track-fill { position: absolute; inset: 0; background: var(--orbit); transform: scaleX(0); transform-origin: 0 50%; }
+  .step { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: 100%; cursor: pointer; text-align: center; }
+  .step:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .node { position: relative; width: 15px; height: 15px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line-strong); display: grid; place-items: center; }
+  .node::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: transparent; }
+  .step-label { font-family: var(--font-sans); font-size: 13px; line-height: 1.3; color: var(--ink-muted); }
+  .step.is-done .node { border-color: var(--orbit); }
+  .step.is-active .node { border-color: var(--orbit); }
+  .step.is-active .node::after, .step.is-done .node::after { background: var(--orbit); }
+  .step.is-active .step-label { color: var(--ink); }
+  .step.is-active .node::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--orbit); animation: ring 1.6s ease-out infinite; }
+  @keyframes ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.2); opacity: 0; } }
+
+  @media (max-width: 767px) {
+    .steps { overflow-x: auto; scrollbar-width: none; }
+    .steps ol, .track { min-width: 560px; }
+    .track { right: auto; width: calc(560px - 560px / 6); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .step.is-active .node::before { animation: none; }
+  }
+</style>
