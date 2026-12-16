@@ -126,8 +126,8 @@ function publishJobs() {
     }
   }
   try {
-    triggerRebuild_();
-    say(`Publishing ${jobs.length} open ${jobs.length === 1 ? 'role' : 'roles'}. The website updates in about 2 minutes.`);
+    const report = triggerRebuild_();
+    say(`Publishing ${jobs.length} open ${jobs.length === 1 ? 'role' : 'roles'}. The website updates in about 2 minutes.\n\n${report}`);
   } catch (err) {
     say(`The website was not updated: ${err.message}`);
   }
@@ -152,10 +152,14 @@ function triggerRebuild_() {
     .split(/[\s,]+/)
     .filter(Boolean);
   if (!hooks.length) throw new Error('no deploy hook is set up. See apps-script/README.md, "Connect Vercel".');
-  const failed = hooks
-    .map((hook, i) => ({ i, code: UrlFetchApp.fetch(hook, { method: 'post', muteHttpExceptions: true }).getResponseCode() }))
-    .filter((r) => r.code < 200 || r.code >= 300);
-  if (failed.length) throw new Error(failed.map((r) => `deploy hook ${r.i + 1} answered HTTP ${r.code}`).join('; '));
+  const results = hooks.map((hook, i) => {
+    const res = UrlFetchApp.fetch(hook, { method: 'post', muteHttpExceptions: true });
+    const line = `Hook ${i + 1} (${hook.replace(/^https?:\/\//, '').split('/')[0]}): HTTP ${res.getResponseCode()} ${res.getContentText().slice(0, 200)}`;
+    console.log(line);
+    return { ok: res.getResponseCode() >= 200 && res.getResponseCode() < 300, line };
+  });
+  if (results.some((r) => !r.ok)) throw new Error(results.map((r) => r.line).join('\n'));
+  return results.map((r) => r.line).join('\n');
 }
 
 /* ------------------------------------------------------------------ jobs */
