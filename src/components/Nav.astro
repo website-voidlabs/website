@@ -1,0 +1,57 @@
+---
+/**
+ * Site header: the design-system NavBar (same markup and .vl-nav classes), extended with the
+ * mobile behaviour its README asks for: links collapse behind a `menu` icon button, and below
+ * 640px the symbol replaces the wordmark.
+ */
+import { renderDS } from '../lib/ds';
+import { nav, navAction } from '../lib/site';
+
+const path = Astro.url.pathname;
+const wordmark = renderDS('Logo', { size: 28 });
+const symbol = renderDS('Logo', { variant: 'symbol', size: 32 });
+const menuIcon = renderDS('Icon', { name: 'menu', size: 24 });
+const closeIcon = renderDS('Icon', { name: 'close', size: 24 });
+---
+<header class="vl-nav site-nav">
+  <a href="/" class="vl-nav-home" aria-label="voidlabs home">
+    <span class="nav-wordmark" set:html={wordmark} />
+    <span class="nav-symbol" set:html={symbol} />
+  </a>
+  <button class="vl-btn vl-btn-ghost vl-btn-md nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">
+    <span class="nav-toggle-open" set:html={menuIcon} />
+    <span class="nav-toggle-close" set:html={closeIcon} />
+    <span class="visually-hidden">Menu</span>
+  </button>
+  <div class="nav-menu" id="site-menu">
+    <nav aria-label="Main">
+      <ul>
+        {nav.map((l) => (
+          <li><a href={l.href} aria-current={l.href === path ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="vl-nav-action">
+      <a class="vl-btn vl-btn-primary vl-btn-sm" href={navAction.href}>{navAction.label}</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-nav')!;
+  const toggle = header.querySelector<HTMLButtonElement>('.nav-toggle')!;
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    header.classList.toggle('is-open', open);
+  };
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  header.querySelector('.nav-menu')!.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('is-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+</script>

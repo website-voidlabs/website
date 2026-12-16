@@ -1,0 +1,1 @@
+The symbol: planet, orbit and moon without letters. `voidlabs-symbol.svg` is void black with an orbit red ring for light grounds; `-reversed` is vacuum white with an orbit red ring for dark grounds; `-black` (#000000) and `-white` (#FFFFFF) are single-ink with a gapped ring. `voidlabs-symbol-small.svg` is the small-size cut for 16 to 31px, with a heavier orbit and larger moon.

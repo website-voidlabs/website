@@ -1,0 +1,45 @@
+<!-- @dsCard group="Logo" height=640 page subtitle="What never happens to the mark" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>LogoMisuse</title><style>
+body{padding:var(--space-5)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-4)}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-4);padding:var(--space-6) var(--space-5) var(--space-4);border-radius:var(--radius-md);min-height:150px}
+.tile .cap{font-size:13px;line-height:18px}
+.on-vac{background:#ffffff;color:#000000;box-shadow:inset 0 0 0 1px #d4d8dd}.on-vac .cap{color:#4d535b}
+.on-void{background:#000000;color:#ffffff}.on-void .cap{color:#a8aeb6}
+.on-orbit{background:#ff3131;color:#000000}.on-orbit .cap{color:#000000}
+.on-kapton{background:#e0a526;color:#000000}.on-kapton .cap{color:#000000}
+.on-raised{background:var(--surface-raised);color:var(--ink)}.on-raised .cap{color:var(--ink-muted)}
+.mark{display:flex;align-items:center;justify-content:center;flex:1}
+h2{font-family:var(--font-display);font-size:24px;line-height:30px;font-weight:600;margin:var(--space-6) 0 var(--space-3);color:var(--ink)}
+h2:first-child{margin-top:0}
+p.lead{margin:0 0 var(--space-4);font-size:14px;line-height:20px;color:var(--ink-muted);max-width:640px}
+
+.bad{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4)}
+.bad figure{margin:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.well{height:120px;display:flex;align-items:center;justify-content:center;background:#ffffff;color:#000;border-radius:var(--radius-md);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.bad figcaption{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:18px;color:var(--ink)}
+.bad figcaption .vl-icon{color:var(--orbit-ink);margin-top:1px}
+.fake{font-family:Georgia,serif;font-size:34px;font-weight:700;color:#000}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+function D(logo, cap, ground) { return h('figure', null, h('div', { className: 'well', style: ground }, logo), h('figcaption', null, h(V.Icon, { name: 'close', size: 16 }), cap)); }
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+ h('h2', null, 'Misuse'),
+ h('p', { className: 'lead' }, 'Each of these breaks the planet, orbit and moon relationship that makes the mark. Use the files or the Logo component as they are.'),
+ h('div', { className: 'bad' },
+  D(h(V.Logo, { size: 40, style: { '--orbit': '#2f6bff' } }), 'Don\u2019t recolour the orbit.'),
+  D(h(V.Logo, { size: 40, style: { transform: 'scaleX(1.35)' } }), 'Don\u2019t stretch or squash.'),
+  D(h(V.Logo, { size: 40, style: { transform: 'rotate(-12deg)' } }), 'Don\u2019t rotate. The orbit carries the only tilt.'),
+  D(h(V.Logo, { size: 40 }), 'Don\u2019t place the red orbit on red.', { background: '#ff3131' }),
+  D(h(V.Logo, { size: 40, style: { filter: 'drop-shadow(0 4px 6px rgba(0,0,0,.45))' } }), 'Don\u2019t add shadows, glows or bevels.'),
+  D(h('span', { className: 'fake' }, 'voidlabs'), 'Don\u2019t retype it. The o is solid and the i\u2019s dot is the moon.'),
+  D(h(V.Logo, { size: 40 }), 'Don\u2019t set it on busy imagery without a solid ground.', { background: 'repeating-linear-gradient(45deg,#9aa3ad 0 10px,#ffffff 10px 20px)' }),
+  D(h(V.Logo, { size: 40, ringWeight: 2 }), 'Don\u2019t thin or thicken the orbit by hand.'))));
+</script>
+</body>
+</html>

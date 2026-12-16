@@ -1,0 +1,15 @@
+<!-- @dsCard group="Status" height=280 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Notice</title></head>
+<body>
+<div id="root" class="vl-stack"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h(V.Notice, { tone: 'info', title: 'Pass window updated' }, 'Svalbard contact now opens at 14:32 UTC, four minutes later than planned.'),
+  h(V.Notice, { tone: 'caution', title: 'Battery below 70%' }, 'Payload operations pause automatically at 60%.'),
+  h(V.Notice, { tone: 'fault', title: 'Lost contact with VL-2', action: h(V.Button, { size: 'sm', variant: 'secondary' }, 'Retry uplink') }, 'Last packet received 4 min ago. Next pass over Svalbard at 14:32 UTC.')));
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+---
+/** Visible breadcrumb trail; pass the same items to Base's `breadcrumbs` for the BreadcrumbList schema. */
+interface Props {
+  items: { name: string; path: string }[];
+}
+const { items } = Astro.props;
+const trail = [{ name: 'Home', path: '/' }, ...items];
+---
+<nav class="crumbs label" aria-label="Breadcrumb">
+  <ol>
+    {trail.map((c, i) => (
+      <li>
+        {i < trail.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; margin: 0; }
+  .crumbs li + li::before { content: '/'; margin-right: var(--space-2); color: var(--ink-subtle); }
+  .crumbs a { color: var(--ink-muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--link-underline); text-underline-offset: 3px; }
+  .crumbs [aria-current] { color: var(--ink); }
+</style>

@@ -1,0 +1,17 @@
+---
+/**
+ * <DS name="OrbitField" props={{ height: 640 }}>…</DS>
+ * Renders a voidlabs design-system component to static HTML at build time. Slot content, if any,
+ * goes where the component places its children.
+ */
+import { renderDS } from '../lib/ds';
+
+interface Props {
+  name: string;
+  props?: Record<string, unknown>;
+}
+const { name, props = {} } = Astro.props;
+const slot = Astro.slots.has('default') ? await Astro.slots.render('default') : undefined;
+const html = renderDS(name, props, slot);
+---
+<Fragment set:html={html} />

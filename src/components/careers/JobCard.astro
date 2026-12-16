@@ -1,0 +1,62 @@
+---
+/**
+ * One open role: title, facts, summary, full description (expandable) and an apply link.
+ * The link opens the application dialog; without JavaScript it falls back to an email draft.
+ */
+import { renderDS } from '../../lib/ds';
+import { company } from '../../lib/site';
+import { formatDate, type Job } from '../../lib/jobs';
+import { plainTextToHtml } from '../../lib/text';
+
+interface Props { job: Job }
+const { job } = Astro.props;
+const facts = [job.team, job.location, job.workplace, job.typeLabel].filter(Boolean);
+const mailto = `mailto:${company.email}?subject=${encodeURIComponent(`Application: ${job.title}`)}`;
+const chevron = renderDS('Icon', { name: 'plus', size: 20 });
+---
+<article class="job" id={job.id} aria-labelledby={`${job.id}-title`}>
+  <div class="job-main">
+    <h3 class="heading-2" id={`${job.id}-title`}>{job.title}</h3>
+    <ul class="job-facts label">
+      {facts.map((f) => <li>{f}</li>)}
+    </ul>
+    <p class="body-lg job-summary">{job.summary}</p>
+    <details class="job-details">
+      <summary class="label"><span set:html={chevron} />Full description</summary>
+      <div class="job-desc" set:html={plainTextToHtml(job.description)} />
+    </details>
+  </div>
+  <div class="job-side">
+    <p class="caption">
+      Posted <time datetime={job.posted}>{formatDate(job.posted)}</time>
+      {job.closes && <><br>Closes <time datetime={job.closes}>{formatDate(job.closes)}</time></>}
+    </p>
+    <a class="vl-btn vl-btn-secondary vl-btn-md" href={mailto}
+      data-apply={job.id} data-title={job.title} data-meta={facts.join(' · ')}>
+      Apply for this role<span class="visually-hidden">: {job.title}</span>
+    </a>
+  </div>
+</article>
+
+<style>
+  .job { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-6); padding-block: var(--space-6); border-top: 1px solid var(--ink); }
+  .job-facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); list-style: none; padding: 0; margin: var(--space-3) 0 0; }
+  .job-facts li + li::before { content: '·'; margin-right: var(--space-2); }
+  .job-summary { margin-top: var(--space-4); }
+  .job-details { margin-top: var(--space-4); }
+  .job-details summary { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; color: var(--ink); list-style: none; margin: 0; border-radius: 2px; }
+  .job-details summary::-webkit-details-marker { display: none; }
+  .job-details summary span { display: inline-flex; transition: transform var(--duration-fast) var(--ease-standard); }
+  .job-details[open] summary span { transform: rotate(45deg); }
+  .job-details summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .job-desc { margin-top: var(--space-4); max-width: 68ch; color: var(--ink); }
+  .job-desc :global(p), .job-desc :global(ul) { margin: 0 0 var(--space-4); }
+  .job-desc :global(ul) { padding-left: var(--space-5); }
+  .job-desc :global(li + li) { margin-top: var(--space-1); }
+  .job-desc :global(h4) { margin: var(--space-5) 0 var(--space-2); }
+  .job-side { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: var(--space-4); text-align: right; }
+  @media (max-width: 720px) {
+    .job { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    .job-side { align-items: flex-start; text-align: left; flex-direction: column-reverse; }
+  }
+</style>

@@ -1,0 +1,48 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>voidlabs</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--surface); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; }
+  .orbit { fill:var(--orbit); }
+  .void { fill:var(--ink); }
+  .kapton { fill:var(--kapton); }
+  .blk { rx:var(--radius-md); }
+  .sm { rx:var(--radius-sm); }
+  .cut { fill:var(--surface); }
+  .ring { fill:none; stroke:var(--surface); stroke-width:6; }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-family:var(--font-display); font-size:88px; line-height:.92; font-weight:700; letter-spacing:-.02em; color:var(--ink); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      orbit 192x232 bled off the top (the identity colour, largest) . ink slab 224x216 bled off the right and bottom (white in the dark theme, as the reversed logo) . kapton 96x32 once (flight hardware accent) . about 40% of 960x288
+  arrangement one tall orbit slab beside a void slab, the kapton strip tucked under the orbit slab, space-4 gutters
+  pattern     literal motif, from "the solid o is a planet, a red orbit circles it, the moon rides the orbit": three orbits at the logo's own 136:52.5 proportion and -36.5 deg tilt, plus a moon on each, cut out of the blocks in the ground colour
+  scales      sides in space-1 multiples; gutters space-4; block corners radius-md; kapton radius-sm; moons radius-full (r 12); ring pitch 64 = space-8
+-->
+<rect class="orbit blk" x="32" y="-8" width="192" height="232"/>
+<rect class="kapton sm" x="32" y="240" width="96" height="32"/>
+<rect class="void blk" x="240" y="56" width="248" height="240"/>
+<ellipse class="cut ring" cx="248" cy="152" rx="88" ry="34.0" transform="rotate(-36.5 248 152)"/><ellipse class="cut ring" cx="248" cy="152" rx="152" ry="58.7" transform="rotate(-36.5 248 152)"/><ellipse class="cut ring" cx="248" cy="152" rx="216" ry="83.4" transform="rotate(-36.5 248 152)"/>
+<circle class="cut" cx="188.4" cy="210.5" r="12"/><circle class="cut" cx="319.2" cy="52.4" r="12"/><circle class="cut" cx="412.9" cy="96.7" r="12"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">voidlabs</h1>
+<p class="tag">Space technology that keeps working out of reach.</p>
+</div>
+</div>
+</body>
+</html>

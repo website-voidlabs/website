@@ -1,0 +1,15 @@
+<!-- @dsCard group="Graphics" height=380 subtitle="Hero and cover background" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>OrbitField</title><style>.hero h1{font-family:var(--font-display);font-size:56px;line-height:56px;font-weight:700;letter-spacing:-0.02em} .hero{max-width:520px;padding:var(--space-7) var(--space-6)} .hero h1{margin:0 0 var(--space-4);color:var(--ink)} .hero p{margin:0 0 var(--space-5);color:var(--ink-muted)}</style></head>
+<body>
+<div id="root"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(V.OrbitField, { height: 340 }, h('div', { className: 'hero' },
+  h('h1', { className: 'display-l' }, 'Built for the dark between stars'),
+  h('p', { className: 'body-lg' }, 'Spacecraft systems that keep working when no one can reach them.'),
+  h(V.Button, { variant: 'primary', size: 'lg' }, 'See our missions'))));
+</script>
+</body>
+</html>

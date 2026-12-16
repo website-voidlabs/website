@@ -1,0 +1,12 @@
+<!-- @dsCard group="Status" height=72 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>StatusPill</title></head>
+<body>
+<div id="root" class="vl-row"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(V.StatusPill, { status: 'nominal' }), h(V.StatusPill, { status: 'caution' }), h(V.StatusPill, { status: 'fault' }), h(V.StatusPill, { status: 'offline' }), h(V.StatusPill, { status: 'nominal' }, 'In contact')));
+</script>
+</body>
+</html>

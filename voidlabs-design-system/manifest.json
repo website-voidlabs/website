@@ -1,0 +1,552 @@
+{
+  "manifestVersion": 3,
+  "name": "voidlabs",
+  "namespace": "Voidlabs",
+  "files": [
+    "assets/Applications/README.md",
+    "assets/Graphics/README.md",
+    "assets/Logos/README.md",
+    "assets/Source/README.md",
+    "assets/Symbol/README.md",
+    "components/Button/README.md",
+    "components/Countdown/README.md",
+    "components/Eclipse/README.md",
+    "components/GraphicsInUse/README.md",
+    "components/GroundTrack/README.md",
+    "components/Icon/README.md",
+    "components/ImageFrame/README.md",
+    "components/Logo/README.md",
+    "components/LogoApplications/README.md",
+    "components/LogoClearSpace/README.md",
+    "components/LogoMisuse/README.md",
+    "components/LogoVersions/README.md",
+    "components/MoonGrid/README.md",
+    "components/NavBar/README.md",
+    "components/Notice/README.md",
+    "components/OrbitDivider/README.md",
+    "components/OrbitField/README.md",
+    "components/OrbitLoader/README.md",
+    "components/StatusPill/README.md",
+    "components/Telemetry/README.md",
+    "components/TextField/README.md",
+    "components/TransitStrip/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "components/lib/react-dom.production.min.js",
+    "components/lib/react.production.min.js",
+    "fonts/IBMPlexMono-Medium.woff2",
+    "fonts/IBMPlexMono-Regular.woff2",
+    "fonts/IBMPlexSans-Variable.woff2",
+    "fonts/LeagueSpartan-Variable.woff2",
+    "graphics.md",
+    "logo.md",
+    "tokens.css"
+  ],
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18",
+      "global": "React",
+      "file": "components/lib/react.production.min.js"
+    },
+    {
+      "name": "react-dom",
+      "version": "18",
+      "global": "ReactDOM",
+      "file": "components/lib/react-dom.production.min.js"
+    }
+  ],
+  "components": [
+    {
+      "name": "Logo",
+      "group": "Brand",
+      "summary": "Renders the voidlabs mark as inline SVG in any lockup, inheriting ink from the page so it flips with the theme while the orbit stays orbit red."
+    },
+    {
+      "name": "OrbitLoader",
+      "group": "Brand",
+      "summary": "The brand's loading indicator: the symbol with its moon travelling the orbit once every duration-orbit (2.4 s) at a constant ease-orbit speed."
+    },
+    {
+      "name": "Icon",
+      "group": "Brand",
+      "summary": "A small, purpose-built line icon set drawn on a 24px grid with a 2px round-capped stroke, so icons share the orbit ring's line quality."
+    },
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Triggers an action; the void-black primary is the one thing a view is for, and orbit red is held back for destructive actions only."
+    },
+    {
+      "name": "StatusPill",
+      "group": "Status",
+      "summary": "A compact system-health marker: a small moon dot carries the colour and the word carries the meaning."
+    },
+    {
+      "name": "Notice",
+      "group": "Status",
+      "summary": "An inline message that explains a state and what to do next, tinted by tone with an icon so meaning never rides on colour alone."
+    },
+    {
+      "name": "Telemetry",
+      "group": "Data",
+      "summary": "A single measured value with its label, unit, optional health status and a one-line source or trend, set in readout (IBM Plex Mono, tabular figures) so digits…"
+    },
+    {
+      "name": "Countdown",
+      "group": "Data",
+      "summary": "Mission-time display in T− / T+ notation, set in readout-xl with tabular figures."
+    },
+    {
+      "name": "TextField",
+      "group": "Forms",
+      "summary": "A labelled single-line input with an optional unit suffix, hint, and error state."
+    },
+    {
+      "name": "NavBar",
+      "group": "Navigation",
+      "summary": "The top bar for every voidlabs web surface: the wordmark home link on the left, primary links, and one action on the right."
+    },
+    {
+      "name": "OrbitField",
+      "group": "Graphics",
+      "summary": "A full-bleed background of nested orbits around a solid planet, with one orbit in orbit red carrying the moon: the logo's geometry blown up to fill a hero, cov…"
+    },
+    {
+      "name": "GroundTrack",
+      "group": "Graphics",
+      "summary": "A satellite's ground track drawn over a latitude and longitude grid: earlier passes as hairlines, the live pass in orbit red ending at the satellite, and the p…"
+    },
+    {
+      "name": "MoonGrid",
+      "group": "Graphics",
+      "summary": "A quiet dot field that tiles every 8 dots, with one red moon and one ink moon per tile: texture for backgrounds where an orbit field would be too loud."
+    },
+    {
+      "name": "Eclipse",
+      "group": "Graphics",
+      "summary": "A void-black disc passing in front of an orbit-red one, leaving a crescent in the top right where the moon sits in the logo: the most compact, poster-like grap…"
+    },
+    {
+      "name": "OrbitDivider",
+      "group": "Graphics",
+      "summary": "A hairline rule with a small planet, orbit and moon at its centre, for breaking long documents into parts."
+    },
+    {
+      "name": "TransitStrip",
+      "group": "Graphics",
+      "summary": "A row of frames showing the moon making one full lap of the planet, passing behind it halfway through: a sequence graphic for edges and footers."
+    },
+    {
+      "name": "ImageFrame",
+      "group": "Graphics",
+      "summary": "Camera-viewfinder corner marks, a centre cross and an optional mono caption laid over photography, so images read as observations from orbit."
+    },
+    {
+      "name": "GraphicsInUse",
+      "group": "Graphics",
+      "summary": "How the seven brand graphics apply across a website hero, a keynote slide, a social post, business cards, a report page and photography.",
+      "page": true
+    },
+    {
+      "name": "LogoApplications",
+      "group": "Logo",
+      "summary": "Ready-to-use applications of the mark: two app icons, the favicon, a social avatar, a mission patch template and the kapton flight edition.",
+      "page": true
+    },
+    {
+      "name": "LogoClearSpace",
+      "group": "Logo",
+      "summary": "How much room the logo needs and how small it may go: clear space is 2m on every side, where m is the moon's diameter.",
+      "page": true
+    },
+    {
+      "name": "LogoMisuse",
+      "group": "Logo",
+      "summary": "The eight things that must never happen to the voidlabs mark, shown so they're easy to spot in reviews.",
+      "page": true
+    },
+    {
+      "name": "LogoVersions",
+      "group": "Logo",
+      "summary": "Every approved lockup and colourway of the voidlabs logo, drawn live from the Logo component; the matching SVG files are in the Logos, Symbol and Applications…",
+      "page": true
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "voidlabs-wordmark.svg",
+        "voidlabs-wordmark-reversed.svg",
+        "voidlabs-wordmark-black.svg",
+        "voidlabs-wordmark-white.svg",
+        "void-wordmark.svg",
+        "void-wordmark-reversed.svg",
+        "voidlabs-stacked.svg",
+        "voidlabs-stacked-reversed.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/voidlabs-wordmark.svg",
+          "id": "043b0e7f62b0e85d92e45ae01acd21a8"
+        },
+        {
+          "path": "assets/Logos/voidlabs-wordmark-reversed.svg",
+          "id": "066e5c538116a5f39a24a506c4afa380"
+        },
+        {
+          "path": "assets/Logos/voidlabs-wordmark-black.svg",
+          "id": "c7ce276664f3ca9b56ab8c688c7e12dd"
+        },
+        {
+          "path": "assets/Logos/voidlabs-wordmark-white.svg",
+          "id": "38ac99bfa091625653e43d668afd5681"
+        },
+        {
+          "path": "assets/Logos/void-wordmark.svg",
+          "id": "9b3e28b22d5df9f8ee48885c6ec93360"
+        },
+        {
+          "path": "assets/Logos/void-wordmark-reversed.svg",
+          "id": "ca3133c1fd94f0e1bc82c343577310f1"
+        },
+        {
+          "path": "assets/Logos/voidlabs-stacked.svg",
+          "id": "da8df4b656283147a352851798ce9d9e"
+        },
+        {
+          "path": "assets/Logos/voidlabs-stacked-reversed.svg",
+          "id": "95c385e10dc7943604456a626f0ba4b1"
+        }
+      ]
+    },
+    {
+      "name": "Symbol",
+      "order": [
+        "voidlabs-symbol.svg",
+        "voidlabs-symbol-reversed.svg",
+        "voidlabs-symbol-black.svg",
+        "voidlabs-symbol-white.svg",
+        "voidlabs-symbol-small.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Symbol/voidlabs-symbol.svg",
+          "id": "c213bec525b22d929339446a0b0cd0f9"
+        },
+        {
+          "path": "assets/Symbol/voidlabs-symbol-reversed.svg",
+          "id": "0846e69da86fa8563162e6e0cd7d2ed4"
+        },
+        {
+          "path": "assets/Symbol/voidlabs-symbol-black.svg",
+          "id": "d02f549754f5d8a34838e2152cad6fcb"
+        },
+        {
+          "path": "assets/Symbol/voidlabs-symbol-white.svg",
+          "id": "5519043f6363d3ccea3babbb6fddfee2"
+        },
+        {
+          "path": "assets/Symbol/voidlabs-symbol-small.svg",
+          "id": "6fd410355e99dc069ec4aa01bec65e82"
+        }
+      ]
+    },
+    {
+      "name": "Applications",
+      "order": [
+        "app-icon-void.svg",
+        "app-icon-orbit.svg",
+        "favicon.svg",
+        "social-avatar.svg",
+        "mission-patch.svg",
+        "voidlabs-wordmark-kapton.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Applications/app-icon-void.svg",
+          "id": "6ff4cf723d691553f58e922c301a7f2c"
+        },
+        {
+          "path": "assets/Applications/app-icon-orbit.svg",
+          "id": "b17c8a8741adcb81aa8fcde81ddbac86"
+        },
+        {
+          "path": "assets/Applications/favicon.svg",
+          "id": "d48bdfa967808a8c7274695d05f11118"
+        },
+        {
+          "path": "assets/Applications/social-avatar.svg",
+          "id": "708fb72ab75bd7e5dcea6a1f90f0c47b"
+        },
+        {
+          "path": "assets/Applications/mission-patch.svg",
+          "id": "66edc04c2d99d2e410d1caccd8c41f69"
+        },
+        {
+          "path": "assets/Applications/voidlabs-wordmark-kapton.svg",
+          "id": "e04a776eb1a4e367f775d1945dcd54d6"
+        }
+      ]
+    },
+    {
+      "name": "Graphics",
+      "tile": "l",
+      "order": [
+        "orbit-field-light.svg",
+        "orbit-field-dark.svg",
+        "ground-track-light.svg",
+        "ground-track-dark.svg",
+        "eclipse-light.svg",
+        "eclipse-dark.svg",
+        "moon-grid-tile.svg",
+        "orbit-divider.svg",
+        "transit-strip.svg",
+        "reticle-frame.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Graphics/orbit-field-light.svg",
+          "id": "d52f1a33e370cc3de7632d6aaa1be5c2"
+        },
+        {
+          "path": "assets/Graphics/orbit-field-dark.svg",
+          "id": "f9463b1e6b5e00805de4a32b95c24b89"
+        },
+        {
+          "path": "assets/Graphics/ground-track-light.svg",
+          "id": "526eadf9f0f2a9f98a52a99ee66b02e4"
+        },
+        {
+          "path": "assets/Graphics/ground-track-dark.svg",
+          "id": "d8f4fed5b05182c03ccad7085233f754"
+        },
+        {
+          "path": "assets/Graphics/eclipse-light.svg",
+          "id": "131e8a5f1a31e9c4d565c37c97701d19"
+        },
+        {
+          "path": "assets/Graphics/eclipse-dark.svg",
+          "id": "b51a8252aee4ec74eb6631b8ba12608f"
+        },
+        {
+          "path": "assets/Graphics/moon-grid-tile.svg",
+          "id": "71bf59187c4428e800a4df9559f14cc3"
+        },
+        {
+          "path": "assets/Graphics/orbit-divider.svg",
+          "id": "5cf326c37c334a531505cd59aada8263"
+        },
+        {
+          "path": "assets/Graphics/transit-strip.svg",
+          "id": "8a99b1e2b2b2fe7624ce3b54e92bcedd"
+        },
+        {
+          "path": "assets/Graphics/reticle-frame.svg",
+          "id": "1db4bf7bf4ccf0716eca26ce2923269e"
+        }
+      ]
+    },
+    {
+      "name": "Source",
+      "tile": "l",
+      "order": [
+        "original-sketch.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Source/original-sketch.png",
+          "id": "06e67488b064bc641b8182b3f0bce84a"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Applications/app-icon-orbit.svg": {
+        "store": "blob",
+        "id": "b17c8a8741adcb81aa8fcde81ddbac86",
+        "bytes": 8629,
+        "type": "image/svg+xml"
+      },
+      "assets/Applications/app-icon-void.svg": {
+        "store": "blob",
+        "id": "6ff4cf723d691553f58e922c301a7f2c",
+        "bytes": 8627,
+        "type": "image/svg+xml"
+      },
+      "assets/Applications/favicon.svg": {
+        "store": "blob",
+        "id": "d48bdfa967808a8c7274695d05f11118",
+        "bytes": 8602,
+        "type": "image/svg+xml"
+      },
+      "assets/Applications/mission-patch.svg": {
+        "store": "blob",
+        "id": "66edc04c2d99d2e410d1caccd8c41f69",
+        "bytes": 18814,
+        "type": "image/svg+xml"
+      },
+      "assets/Applications/social-avatar.svg": {
+        "store": "blob",
+        "id": "708fb72ab75bd7e5dcea6a1f90f0c47b",
+        "bytes": 8620,
+        "type": "image/svg+xml"
+      },
+      "assets/Applications/voidlabs-wordmark-kapton.svg": {
+        "store": "blob",
+        "id": "e04a776eb1a4e367f775d1945dcd54d6",
+        "bytes": 11796,
+        "type": "image/svg+xml"
+      },
+      "assets/Graphics/eclipse-dark.svg": {
+        "store": "blob",
+        "id": "b51a8252aee4ec74eb6631b8ba12608f",
+        "bytes": 8163,
+        "type": "image/svg+xml"
+      },
+      "assets/Graphics/eclipse-light.svg": {
+        "store": "blob",
+        "id": "131e8a5f1a31e9c4d565c37c97701d19",
+        "bytes": 8165,
+        "type": "image/svg+xml"
+      },
+      "assets/Graphics/ground-track-dark.svg": {
+        "store": "blob",
+        "id": "d8f4fed5b05182c03ccad7085233f754",
+        "bytes": 19316,
+        "type": "image/svg+xml"
+      },
+      "assets/Graphics/ground-track-light.svg": {
+        "store": "blob",
+        "id": "526eadf9f0f2a9f98a52a99ee66b02e4",
+        "bytes": 19318,
+        "type": "image/svg+xml"
+      },
+      "assets/Graphics/moon-grid-tile.svg": {
+        "store": "blob",
+        "id": "71bf59187c4428e800a4df9559f14cc3",
+        "bytes": 12049,
+        "type": "image/svg+xml"
+      },
+      "assets/Graphics/orbit-divider.svg": {
+        "store": "blob",
+        "id": "5cf326c37c334a531505cd59aada8263",
+        "bytes": 8375,
+        "type": "image/svg+xml"
+      },
+      "assets/Graphics/orbit-field-dark.svg": {
+        "store": "blob",
+        "id": "f9463b1e6b5e00805de4a32b95c24b89",
+        "bytes": 9472,
+        "type": "image/svg+xml"
+      },
+      "assets/Graphics/orbit-field-light.svg": {
+        "store": "blob",
+        "id": "d52f1a33e370cc3de7632d6aaa1be5c2",
+        "bytes": 1700,
+        "type": "image/svg+xml"
+      },
+      "assets/Graphics/reticle-frame.svg": {
+        "store": "blob",
+        "id": "1db4bf7bf4ccf0716eca26ce2923269e",
+        "bytes": 8461,
+        "type": "image/svg+xml"
+      },
+      "assets/Graphics/transit-strip.svg": {
+        "store": "blob",
+        "id": "8a99b1e2b2b2fe7624ce3b54e92bcedd",
+        "bytes": 10137,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/void-wordmark-reversed.svg": {
+        "store": "blob",
+        "id": "ca3133c1fd94f0e1bc82c343577310f1",
+        "bytes": 9291,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/void-wordmark.svg": {
+        "store": "blob",
+        "id": "9b3e28b22d5df9f8ee48885c6ec93360",
+        "bytes": 9291,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/voidlabs-stacked-reversed.svg": {
+        "store": "blob",
+        "id": "95c385e10dc7943604456a626f0ba4b1",
+        "bytes": 11698,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/voidlabs-stacked.svg": {
+        "store": "blob",
+        "id": "da8df4b656283147a352851798ce9d9e",
+        "bytes": 11698,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/voidlabs-wordmark-black.svg": {
+        "store": "blob",
+        "id": "c7ce276664f3ca9b56ab8c688c7e12dd",
+        "bytes": 12421,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/voidlabs-wordmark-reversed.svg": {
+        "store": "blob",
+        "id": "066e5c538116a5f39a24a506c4afa380",
+        "bytes": 11671,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/voidlabs-wordmark-white.svg": {
+        "store": "blob",
+        "id": "38ac99bfa091625653e43d668afd5681",
+        "bytes": 12421,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/voidlabs-wordmark.svg": {
+        "store": "blob",
+        "id": "043b0e7f62b0e85d92e45ae01acd21a8",
+        "bytes": 11671,
+        "type": "image/svg+xml"
+      },
+      "assets/Source/original-sketch.png": {
+        "store": "blob",
+        "id": "06e67488b064bc641b8182b3f0bce84a",
+        "bytes": 150222,
+        "type": "image/png"
+      },
+      "assets/Symbol/voidlabs-symbol-black.svg": {
+        "store": "blob",
+        "id": "d02f549754f5d8a34838e2152cad6fcb",
+        "bytes": 9230,
+        "type": "image/svg+xml"
+      },
+      "assets/Symbol/voidlabs-symbol-reversed.svg": {
+        "store": "blob",
+        "id": "0846e69da86fa8563162e6e0cd7d2ed4",
+        "bytes": 8513,
+        "type": "image/svg+xml"
+      },
+      "assets/Symbol/voidlabs-symbol-small.svg": {
+        "store": "blob",
+        "id": "6fd410355e99dc069ec4aa01bec65e82",
+        "bytes": 8540,
+        "type": "image/svg+xml"
+      },
+      "assets/Symbol/voidlabs-symbol-white.svg": {
+        "store": "blob",
+        "id": "5519043f6363d3ccea3babbb6fddfee2",
+        "bytes": 9230,
+        "type": "image/svg+xml"
+      },
+      "assets/Symbol/voidlabs-symbol.svg": {
+        "store": "blob",
+        "id": "c213bec525b22d929339446a0b0cd0f9",
+        "bytes": 8513,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 454654
+  }
+}

@@ -1,0 +1,12 @@
+<!-- @dsCard group="Graphics" height=330 subtitle="Camera-style frame for photography" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ImageFrame</title><style>body{padding:var(--space-5)} .cap{font-size:13px;line-height:18px;color:var(--ink-muted);margin-top:var(--space-2)}</style></head>
+<body>
+<div id="root"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(V.ImageFrame, { height: 280, caption: '78.2232\u00b0 N, 15.6267\u00b0 E' }, h('div', { 'data-theme': 'dark', style: { height: '100%' } }, h(V.OrbitField, { height: 280 }))));
+</script>
+</body>
+</html>

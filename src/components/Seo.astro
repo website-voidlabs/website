@@ -1,0 +1,114 @@
+---
+/**
+ * Per-page SEO and AEO tags: title, description, canonical, Open Graph, Twitter, and a JSON-LD
+ * graph. Organization and WebSite are emitted on every page from src/lib/site.ts so the entity
+ * stays consistent; pages add their own nodes (Product, FAQPage, JobPosting…) through `schema`.
+ */
+import { company, isPreview } from '../lib/site';
+
+export interface Props {
+  title: string;
+  description: string;
+  /** Social image path (1200 x 630). Default: the site OG image. */
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  /** Extra JSON-LD nodes for this page. */
+  schema?: Record<string, unknown>[];
+  /** Last meaningful content change, ISO date. */
+  dateModified?: string;
+  /** Trail for inner pages, home excluded: [{ name: 'Careers', path: '/careers/' }]. Emits BreadcrumbList. */
+  breadcrumbs?: { name: string; path: string }[];
+}
+
+const {
+  title,
+  description,
+  image = '/assets/img/og.png',
+  imageAlt = `${company.name}: ${company.tagline.toLowerCase()}`,
+  noindex = false,
+  schema = [],
+  dateModified,
+  breadcrumbs = [],
+} = Astro.props;
+
+const site = Astro.site!;
+const home = new URL('/', site).href;
+const canonical = new URL(Astro.url.pathname, site).href;
+const imageUrl = new URL(image, site).href;
+const orgId = `${home}#organization`;
+
+const organization: Record<string, unknown> = {
+  '@type': 'Organization',
+  '@id': orgId,
+  name: company.name,
+  alternateName: ['voidlabs space', 'void labs'],
+  url: home,
+  logo: { '@type': 'ImageObject', url: new URL('/assets/icons/icon-512.png', site).href, width: 512, height: 512 },
+  image: new URL('/assets/img/og.png', site).href,
+  description: company.description,
+  email: company.email,
+  telephone: company.phone.schema,
+  areaServed: 'Worldwide',
+  knowsAbout: [
+    'Satellite deployers', 'Satellite dispensers', 'Small satellites', 'Composite structures',
+    'Satellite integration', 'Mission management', 'Satellite manufacturing',
+    'Orbital transfer vehicles', 'Intersatellite communication', 'Satellite servicing', 'Space economy',
+  ],
+  contactPoint: {
+    '@type': 'ContactPoint', contactType: 'sales', email: company.email,
+    telephone: company.phone.schema, availableLanguage: ['en'],
+  },
+  address: company.address
+    ? { '@type': 'PostalAddress', streetAddress: company.address.street, addressLocality: company.address.locality,
+        addressRegion: company.address.region, postalCode: company.address.postalCode, addressCountry: company.address.country }
+    : { '@type': 'PostalAddress', addressCountry: 'IN' },
+  ...(company.legalName && { legalName: company.legalName }),
+  ...(company.cin && { identifier: { '@type': 'PropertyValue', propertyID: 'CIN', value: company.cin } }),
+  ...(company.sameAs.length && { sameAs: company.sameAs }),
+};
+
+const graph = [
+  organization,
+  {
+    '@type': 'WebSite', '@id': `${home}#website`, url: home, name: company.name,
+    description: company.tagline, inLanguage: 'en-IN', publisher: { '@id': orgId },
+  },
+  {
+    '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: title, description,
+    isPartOf: { '@id': `${home}#website` }, about: { '@id': orgId }, inLanguage: 'en-IN',
+    primaryImageOfPage: { '@type': 'ImageObject', url: imageUrl },
+    ...(dateModified && { dateModified }),
+  },
+  ...(breadcrumbs.length
+    ? [{
+        '@type': 'BreadcrumbList',
+        itemListElement: [{ name: 'Home', path: '/' }, ...breadcrumbs].map((b, i) => ({
+          '@type': 'ListItem', position: i + 1, name: b.name, item: new URL(b.path, site).href,
+        })),
+      }]
+    : []),
+  ...schema,
+];
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+<meta name="robots" content={noindex || isPreview ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}>
+<meta property="og:site_name" content={company.name}>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content={canonical}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:image" content={imageUrl}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content={imageAlt}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:image" content={imageUrl}>
+<meta name="twitter:image:alt" content={imageAlt}>
+{!noindex && <script type="application/ld+json" set:html={jsonLd} />}

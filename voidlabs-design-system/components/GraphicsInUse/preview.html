@@ -1,0 +1,63 @@
+<!-- @dsCard group="Graphics" height=1520 page subtitle="The graphics applied across web, slides, social, print and documents" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>GraphicsInUse</title><style>
+body{padding:var(--space-5)}
+h2{font-family:var(--font-display);font-size:24px;line-height:30px;font-weight:600;margin:var(--space-6) 0 var(--space-3);color:var(--ink)}
+h2:first-child{margin-top:0}
+.cap{font-size:13px;line-height:18px;color:var(--ink-muted);margin:var(--space-2) 0 0}
+.muted{color:var(--ink-muted)}
+.shell{border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden}
+.hero h1,.slide h3,.post-foot .heading-3{font-family:var(--font-display);font-weight:700}
+.hero{max-width:460px;padding:var(--space-7) var(--space-6)} .hero h1{margin:0 0 var(--space-3);color:var(--ink)} .hero p{margin:0 0 var(--space-5);color:var(--ink-muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5)}
+.slide{aspect-ratio:16/9;background:var(--surface);color:var(--ink);border-radius:var(--radius-md);overflow:hidden;display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px var(--line)}
+.slide-top{display:flex;justify-content:space-between;align-items:center;padding:var(--space-4) var(--space-5) 0;color:var(--ink)} .slide-top .data{color:var(--ink-muted)}
+.slide h3{margin:auto var(--space-5) var(--space-4);color:var(--ink)}
+.post{aspect-ratio:1/1;max-height:330px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--radius-md);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:var(--space-4) var(--space-5);box-sizing:border-box;color:var(--ink)}
+.post-foot{display:flex;justify-content:space-between;align-items:flex-end;width:100%;gap:var(--space-3)} .post-foot .heading-3{font-family:var(--font-display);max-width:240px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
+.card{aspect-ratio:85/55;border-radius:var(--radius-sm);overflow:hidden;background:var(--surface);color:var(--ink)}
+.card .vl-gfx-field{height:100%}
+.card-mark{display:flex;align-items:center;justify-content:center;height:150px}
+.card-mark svg{background:var(--surface);padding:6px 10px;border-radius:var(--radius-sm)}
+.card.light{display:flex;flex-direction:column;justify-content:space-between;padding:var(--space-4);box-sizing:border-box;box-shadow:inset 0 0 0 1px var(--line)}
+.card.light .label{color:var(--ink)}
+.page{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--radius-sm);padding:var(--space-5);display:flex;flex-direction:column;gap:var(--space-2);color:var(--ink);min-height:180px}
+.page-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:var(--space-3)}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+function Cap(t) { return h('p', { className: 'cap' }, t); }
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+ h('h2', null, 'Website hero'),
+ h('div', { className: 'shell' }, h(V.NavBar, { links: [{ label: 'Missions', current: true }, { label: 'Technology' }, { label: 'Company' }] , action: h(V.Button, { variant: 'primary', size: 'sm' }, 'Contact us') }),
+   h(V.OrbitField, { height: 300 }, h('div', { className: 'hero' }, h('h1', { className: 'heading-1' }, 'Built for the dark between stars'), h('p', { className: 'body' }, 'Spacecraft systems that keep working when no one can reach them.'), h(V.Button, { variant: 'primary' }, 'See our missions')))),
+ Cap('OrbitField behind the hero, planet right and copy left.'),
+ h('div', { className: 'two' },
+  h('div', null, h('h2', null, 'Keynote slide'),
+   h('div', { 'data-theme': 'dark', className: 'slide' },
+     h('div', { className: 'slide-top' }, h(V.Logo, { size: 20 }), h('span', { className: 'data' }, '07 / 24')),
+     h('h3', { className: 'heading-2' }, 'Pass 1,284 over Svalbard'),
+     h(V.GroundTrack, { height: 120 })),
+   Cap('GroundTrack as a band along the foot of a dark slide.')),
+  h('div', null, h('h2', null, 'Social post'),
+   h('div', { className: 'post' }, h(V.Eclipse, { size: 210 }), h('div', { className: 'post-foot' }, h('span', { className: 'heading-3' }, 'Launch window opens 12 November'), h(V.Logo, { size: 18 }))),
+   Cap('Eclipse as key art with one line of copy.'))),
+ h('div', { className: 'two' },
+  h('div', null, h('h2', null, 'Business cards'),
+   h('div', { className: 'cards' },
+     h('div', { 'data-theme': 'dark', className: 'card' }, h(V.MoonGrid, { height: 150, pitch: 14 }, h('div', { className: 'card-mark' }, h(V.Logo, { variant: 'symbol', size: 64, title: 'voidlabs symbol' })))),
+     h('div', { className: 'card light' }, h(V.Logo, { size: 18 }), h('div', null, h('div', { className: 'label' }, 'Amara Okafor'), h('div', { className: 'body-sm muted' }, 'Flight software lead')), h('div', { className: 'body-sm muted' }, 'amara@voidlabs.space'))),
+   Cap('MoonGrid on the back, the symbol at its centre; the wordmark on the front.')),
+  h('div', null, h('h2', null, 'Report page'),
+   h('div', { className: 'page' }, h('div', { className: 'body-sm' }, 'The second satellite reached its operational orbit on 3 October and completed commissioning six days later.'), h(V.OrbitDivider), h('div', { className: 'body-sm' }, 'Over the next quarter we will bring the Svalbard ground station online.'), h('div', { className: 'page-foot' }, h(V.TransitStrip, { count: 8, cell: 28 }), h('span', { className: 'caption muted' }, '4'))),
+   Cap('OrbitDivider between sections and TransitStrip along the footer.'))),
+ h('h2', null, 'Photography'),
+ h(V.ImageFrame, { height: 220, caption: '2026-10-03 14:32 UTC' }, h('div', { 'data-theme': 'dark', style: { height: '100%' } }, h(V.GroundTrack, { height: 220 }))),
+ Cap('ImageFrame over imagery (here a ground-track render stands in for a photo).')));
+</script>
+</body>
+</html>

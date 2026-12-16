@@ -1,0 +1,12 @@
+<!-- @dsCard group="Graphics" height=120 subtitle="The moon’s lap, frame by frame" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TransitStrip</title></head>
+<body>
+<div id="root" class="vl-row"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(V.TransitStrip, { count: 8, cell: 72, label: 'The moon completing one orbit' })));
+</script>
+</body>
+</html>

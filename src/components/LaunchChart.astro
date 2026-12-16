@@ -1,0 +1,90 @@
+---
+/**
+ * Objects launched per year, 2005–2025. Rendered at build time as static SVG.
+ * One series in viz-1 (ink); the 2025 point is the single orbit-red highlight (viz-4).
+ * Values are an approximate reproduction of the pitch-deck trend; only 2025 is exact.
+ */
+const data: [number, number][] = [
+  [2005, 60], [2006, 80], [2007, 95], [2008, 110], [2009, 125], [2010, 125], [2011, 120],
+  [2012, 140], [2013, 200], [2014, 240], [2015, 215], [2016, 215], [2017, 460], [2018, 450],
+  [2019, 580], [2020, 1280], [2021, 1830], [2022, 2480], [2023, 2900], [2024, 2850], [2025, 4510],
+];
+const W = 1000, H = 420, L = 64, R = 32, T = 24, B = 48;
+const x = (yr: number) => L + ((yr - 2005) / 20) * (W - L - R);
+const y = (v: number) => H - B - (v / 5000) * (H - B - T);
+const fmt = (v: number) => v.toLocaleString('en-US');
+const yTicks = [0, 1000, 2000, 3000, 4000, 5000];
+const xTicks = [2005, 2010, 2015, 2020, 2025];
+const line = data.map(([yr, v], i) => `${i ? 'L' : 'M'}${x(yr).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+const step = (W - L - R) / 20;
+const [lastYr, lastV] = data[data.length - 1];
+---
+<figure class="chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="chart-title">
+    <title id="chart-title">Objects launched per year, 2005 to 2025, rising sharply to 4,510 in 2025</title>
+    {yTicks.map((t) => (
+      <g>
+        <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} class={t === 0 ? 'chart-base' : 'chart-grid'} />
+        <text x={L - 12} y={y(t) + 5} text-anchor="end" class="chart-tick">{fmt(t)}</text>
+      </g>
+    ))}
+    {xTicks.map((t) => <text x={x(t)} y={H - 16} text-anchor="middle" class="chart-tick">{t}</text>)}
+    <path d={line} class="chart-line" />
+    <circle cx={x(lastYr)} cy={y(lastV)} r="6" class="chart-dot" />
+    <text x={x(lastYr) - 18} y={y(lastV) + 6} text-anchor="end" class="chart-label">{fmt(lastV)} in {lastYr}</text>
+    {data.map(([yr, v]) => (
+      <rect x={x(yr) - step / 2} y={T} width={step} height={H - B - T} class="chart-hit">
+        <title>{yr}: about {fmt(v)} objects</title>
+      </rect>
+    ))}
+  </svg>
+  <figcaption class="caption">Approximate reproduction of the trend in the voidlabs pitch deck. Only the 2025 figure is exact.</figcaption>
+  <table class="visually-hidden">
+    <caption>Objects launched per year (approximate, 2025 exact)</caption>
+    <thead><tr><th scope="col">Year</th><th scope="col">Objects launched</th></tr></thead>
+    <tbody>{data.map(([yr, v]) => <tr><th scope="row">{yr}</th><td>{fmt(v)}</td></tr>)}</tbody>
+  </table>
+</figure>
+
+<script>
+  /* The line draws itself each time the chart scrolls into view; the 2025 point and label follow.
+     Skipped entirely when the visitor prefers reduced motion (the chart is then shown complete). */
+  const chart = document.querySelector<HTMLElement>('.chart');
+  if (chart && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const line = chart.querySelector<SVGPathElement>('.chart-line')!;
+    const marks = chart.querySelectorAll<SVGElement>('.chart-dot, .chart-label');
+    const len = line.getTotalLength();
+    let timer: number | undefined;
+    const reset = () => {
+      line.style.transition = 'none';
+      line.style.strokeDasharray = `${len}`;
+      line.style.strokeDashoffset = `${len}`;
+      marks.forEach((m) => { m.style.transition = 'none'; m.style.opacity = '0'; });
+    };
+    reset();
+    new IntersectionObserver(([e]) => {
+      clearTimeout(timer);
+      reset();
+      if (!e.isIntersecting) return;
+      line.getBoundingClientRect(); // apply the reset before animating
+      line.style.transition = 'stroke-dashoffset 2s var(--ease-standard)';
+      line.style.strokeDashoffset = '0';
+      timer = window.setTimeout(() => {
+        marks.forEach((m) => { m.style.transition = 'opacity var(--duration-base) var(--ease-standard)'; m.style.opacity = '1'; });
+      }, 1900);
+    }, { threshold: 0.4 }).observe(chart);
+  }
+</script>
+
+<style>
+  .chart { margin-top: var(--space-6); }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .chart figcaption { margin-top: var(--space-2); }
+  .chart-grid { stroke: var(--line); stroke-width: 1; }
+  .chart-base { stroke: var(--line-strong); stroke-width: 1; }
+  .chart-tick { font: var(--text-data); font-size: 13px; fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .chart-line { fill: none; stroke: var(--viz-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart-dot { fill: var(--viz-4); stroke: var(--surface); stroke-width: 2; }
+  .chart-label { font: var(--text-label); font-size: 16px; fill: var(--ink); }
+  .chart-hit { fill: transparent; }
+</style>

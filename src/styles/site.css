@@ -1,0 +1,94 @@
+/*
+ * Site layout on top of the voidlabs design system.
+ * Uses design-system tokens only (tokens.css). Component styling lives in components/bundle.css;
+ * this file adds page layout, the responsive type scale and the NavBar's mobile behaviour.
+ */
+
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, h4, p, ul, ol, figure, blockquote, address { margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; -webkit-text-size-adjust: 100%; }
+body { font: var(--text-body); color: var(--ink); background: var(--surface); }
+img, svg { max-width: 100%; }
+img { display: block; height: auto; }
+a { color: inherit; }
+address { font-style: normal; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[data-theme] { background: var(--surface); color: var(--ink); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Design-system buttons used as links (Button renders <button>; links reuse its classes) */
+a.vl-btn { text-decoration: none; }
+.vl-nav a.vl-btn-primary, .vl-nav a.vl-btn-primary:hover { color: var(--on-action); }
+.skip-link { position: absolute; left: var(--space-4); top: var(--space-3); z-index: var(--z-toast); transform: translateY(-200%); }
+.skip-link:focus-visible { transform: none; }
+
+/* Responsive type: the token sizes are the desktop values; headlines step down on small screens. */
+.display-xl { font-size: clamp(48px, 7vw, 88px); line-height: 0.95; }
+.display-l { font-size: clamp(36px, 5vw, 64px); line-height: 0.97; }
+.heading-1 { font-size: clamp(32px, 3.6vw, 44px); line-height: 1.05; }
+.heading-2 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.12; }
+.body-lg { max-width: 60ch; }
+.label { display: block; color: var(--ink-muted); margin-bottom: var(--space-3); }
+.caption { color: var(--ink-muted); }
+.data { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* Layout: 1200px content width, marketing section spacing (space-8) */
+.wrap { max-width: 1200px; margin-inline: auto; padding-inline: var(--space-5); }
+.sec { padding-block: var(--space-8); }
+.sec-raised { background: var(--surface-raised); }
+.lead { color: var(--ink-muted); margin-block: var(--space-5) var(--space-6); }
+.sec h2 { margin-bottom: var(--space-5); }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); align-items: center; }
+.split-rev { grid-template-columns: 1.1fr 0.9fr; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-7) var(--space-8); margin-top: var(--space-7); }
+.grid2 article { border-top: 1px solid var(--ink); padding-top: var(--space-4); }
+.grid2 .label { margin-bottom: var(--space-2); }
+.rows { list-style: none; padding: 0; border-top: 1px solid var(--ink); max-width: 880px; margin-top: var(--space-5); }
+.rows li { padding-block: var(--space-4); border-bottom: 1px solid var(--line); font-size: 19px; line-height: 28px; }
+.divider-wrap { max-width: 1200px; margin-inline: auto; padding-inline: var(--space-5); }
+
+/* Photography: framed images use radius-lg */
+.photo img { width: 100%; border-radius: var(--radius-lg); }
+.photo figcaption { margin-top: var(--space-2); }
+.photo-tall img { aspect-ratio: 9 / 10; object-fit: cover; }
+
+/* NavBar: sticky, collapses behind a menu button on narrow screens */
+.site-nav { position: sticky; top: 0; z-index: var(--z-nav); }
+.site-nav .nav-menu { display: flex; align-items: center; gap: var(--space-6); flex: 1; }
+.nav-toggle, .nav-toggle-close, .nav-symbol { display: none; }
+.nav-wordmark { display: flex; }
+@media (max-width: 860px) {
+  .nav-toggle { display: inline-flex; margin-left: auto; padding: 0 var(--space-2); }
+  .site-nav .nav-menu {
+    display: none; position: absolute; inset: 64px 0 auto; z-index: var(--z-overlay);
+    flex-direction: column; align-items: flex-start; gap: var(--space-5);
+    padding: var(--space-5); background: var(--surface); border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow-overlay);
+  }
+  .site-nav.is-open .nav-menu { display: flex; }
+  .site-nav.is-open .nav-toggle-open { display: none; }
+  .site-nav.is-open .nav-toggle-close { display: inline; }
+  .site-nav .nav-menu ul { flex-direction: column; gap: var(--space-4); }
+  .site-nav .vl-nav-action { margin-left: 0; }
+}
+@media (max-width: 639px) {
+  .nav-wordmark { display: none; }
+  .nav-symbol { display: flex; }
+}
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--line); padding-block: var(--space-7) var(--space-5); }
+.footer-grid { display: flex; justify-content: space-between; gap: var(--space-6); flex-wrap: wrap; }
+.footer-home { display: inline-flex; color: var(--ink); }
+.footer-tagline { color: var(--ink-muted); margin-top: var(--space-3); }
+.footer-line { display: block; }
+.footer-line + .footer-line { margin-top: var(--space-1); }
+.footer-base { margin-top: var(--space-6); }
+
+@media (max-width: 860px) {
+  .split, .split-rev, .grid2 { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

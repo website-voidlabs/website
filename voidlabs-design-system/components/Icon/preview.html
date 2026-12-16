@@ -1,0 +1,12 @@
+<!-- @dsCard group="Brand" height=200 subtitle="24px grid, 2px stroke, round caps" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Icon</title><style>.vl-icon-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:var(--space-4) var(--space-2);padding:var(--space-5)} figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:var(--space-2);color:var(--ink)} figcaption{font-size:12px;line-height:16px;color:var(--ink-muted);text-align:center}</style></head>
+<body>
+<div id="root" class="vl-icon-grid"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, V.Icon.names.map(function (n) { return h('figure', { key: n }, h(V.Icon, { name: n, size: 24 }), h('figcaption', null, n)); })));
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "_note": "Sample roles for local development only (npm run dev without PUBLIC_CAREERS_API). Never shown on the live site.",
+  "jobs": [
+    {
+      "id": "composite-structures-engineer",
+      "title": "Composite structures engineer",
+      "team": "Engineering",
+      "location": "Bengaluru, India",
+      "type": "Full-time",
+      "workplace": "On-site",
+      "status": "Open",
+      "posted": "2026-12-10",
+      "closes": "2027-01-31",
+      "summary": "Design and test the composite structures of our satellite deployers, from layup to qualification.",
+      "description": "You will own the structural design of our deployer family.\n\n## What you will do\n- Design composite parts and layups for deployers of several sizes\n- Run structural analysis and plan vibration and shock tests\n- Work with manufacturing on tooling and process\n\n## What you bring\n- A degree in mechanical or aerospace engineering\n- Two or more years with composite design and analysis\n- Hands-on time in a lab or workshop",
+      "salary_min": "",
+      "salary_max": ""
+    },
+    {
+      "id": "embedded-software-intern",
+      "title": "Embedded software intern",
+      "team": "Avionics",
+      "location": "Bengaluru, India",
+      "type": "Internship",
+      "workplace": "Hybrid",
+      "status": "Open",
+      "posted": "2026-12-05",
+      "closes": "",
+      "summary": "Help build the firmware that measures deployment velocity and streams the deployer camera feed.",
+      "description": "A six-month internship with our avionics team.\n\n## What you will do\n- Write and test firmware for sensor and camera boards\n- Build test rigs and log flight-like data\n\n## What you bring\n- C or C++ on microcontrollers\n- Curiosity about how hardware fails, and patience to find out why",
+      "salary_min": "",
+      "salary_max": ""
+    }
+  ]
+}

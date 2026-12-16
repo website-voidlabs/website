@@ -1,0 +1,12 @@
+<!-- @dsCard group="Navigation" height=96 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>NavBar</title></head>
+<body>
+<div id="root"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(V.NavBar, { links: [{ label: 'Missions', current: true }, { label: 'Technology' }, { label: 'Company' }, { label: 'Careers' }], action: h(V.Button, { variant: 'primary', size: 'sm' }, 'Contact us') }));
+</script>
+</body>
+</html>

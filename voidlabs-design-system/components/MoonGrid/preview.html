@@ -1,0 +1,12 @@
+<!-- @dsCard group="Graphics" height=290 subtitle="Quiet tiling texture" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>MoonGrid</title><style>body{padding:var(--space-5)} .cap{font-size:13px;line-height:18px;color:var(--ink-muted);margin-top:var(--space-2)} .pane{display:flex;align-items:center;justify-content:center;height:200px} .pane>svg{background:var(--surface);padding:var(--space-4);box-sizing:content-box;border-radius:var(--radius-md)}</style></head>
+<body>
+<div id="root"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(V.MoonGrid, { height: 200 }, h('div', { className: 'pane' }, h(V.Logo, { variant: 'stacked', size: 84 }))), h('p', { className: 'cap' }, 'One red moon and one ink moon in every 8 × 8 tile; everything else a faint dot.')));
+</script>
+</body>
+</html>

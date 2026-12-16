@@ -1,0 +1,54 @@
+<!-- @dsCard group="Logo" height=560 page subtitle="Clear space and minimum sizes, measured in moons" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>LogoClearSpace</title><style>
+body{padding:var(--space-5)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-4)}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-4);padding:var(--space-6) var(--space-5) var(--space-4);border-radius:var(--radius-md);min-height:150px}
+.tile .cap{font-size:13px;line-height:18px}
+.on-vac{background:#ffffff;color:#000000;box-shadow:inset 0 0 0 1px #d4d8dd}.on-vac .cap{color:#4d535b}
+.on-void{background:#000000;color:#ffffff}.on-void .cap{color:#a8aeb6}
+.on-orbit{background:#ff3131;color:#000000}.on-orbit .cap{color:#000000}
+.on-kapton{background:#e0a526;color:#000000}.on-kapton .cap{color:#000000}
+.on-raised{background:var(--surface-raised);color:var(--ink)}.on-raised .cap{color:var(--ink-muted)}
+.mark{display:flex;align-items:center;justify-content:center;flex:1}
+h2{font-family:var(--font-display);font-size:24px;line-height:30px;font-weight:600;margin:var(--space-6) 0 var(--space-3);color:var(--ink)}
+h2:first-child{margin-top:0}
+p.lead{margin:0 0 var(--space-4);font-size:14px;line-height:20px;color:var(--ink-muted);max-width:640px}
+
+.cs{display:flex;align-items:center;gap:var(--space-6);flex-wrap:wrap}
+.zone{position:relative;display:inline-block;outline:1.5px dashed var(--line-strong);background:var(--surface-raised);color:var(--ink)}
+.unit{display:inline-block;border-radius:var(--radius-full);background:var(--orbit);opacity:.85}
+.tick{position:absolute;display:flex;gap:0}
+.tick.t{top:0;left:50%;transform:translateX(-50%);flex-direction:column}.tick.l{left:0;top:50%;transform:translateY(-50%);flex-direction:row}
+.legend{display:flex;flex-direction:column;gap:var(--space-3);font-size:14px;color:var(--ink-muted)}
+.legend>div{display:flex;align-items:center;gap:var(--space-2)}
+.dash{display:inline-block;width:24px;height:0;border-top:1.5px dashed var(--line-strong)}
+.mins{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4)}
+.mins figure{margin:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.well{height:96px;display:flex;align-items:center;justify-content:center;gap:var(--space-4);background:#ffffff;border-radius:var(--radius-md);color:#000;box-shadow:inset 0 0 0 1px var(--line)}
+.mins figcaption{font-size:13px;line-height:18px;color:var(--ink-muted)}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+var S = 96, M = Math.round(42 / 212.02 * S);
+function moon(d) { return h('span', { className: 'unit', style: { width: d + 'px', height: d + 'px' } }); }
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+ h('h2', null, 'Clear space'),
+ h('p', { className: 'lead' }, 'The unit is m, the diameter of the moon. Keep 2m clear on every side of the orbit and letters. Nothing else enters this zone: no text, no edges, no other marks.'),
+ h('div', { className: 'cs' },
+  h('div', { className: 'zone', style: { padding: 2 * M + 'px' } },
+    h(V.Logo, { size: S }),
+    h('span', { className: 'tick t' }, moon(M), moon(M)), h('span', { className: 'tick l' }, moon(M), moon(M))),
+  h('div', { className: 'legend' }, h('div', null, moon(M), h('span', null, '1m = the moon\u2019s diameter')), h('div', null, h('span', { className: 'dash' }), h('span', null, 'Minimum clear space, 2m')))),
+ h('h2', null, 'Minimum sizes'),
+ h('div', { className: 'mins' },
+  h('figure', null, h('div', { className: 'well' }, h(V.Logo, { size: 24 })), h('figcaption', null, 'Wordmark, 24px tall (about 100px wide). Print: 25 mm wide.')),
+  h('figure', null, h('div', { className: 'well' }, h(V.Logo, { variant: 'stacked', size: 48 })), h('figcaption', null, 'Stacked, 48px tall. Print: 15 mm wide.')),
+  h('figure', null, h('div', { className: 'well' }, h(V.Logo, { variant: 'symbol', size: 32, title: 'voidlabs symbol' })), h('figcaption', null, 'Symbol, 32px. Below this, switch to the small-size cut.')),
+  h('figure', null, h('div', { className: 'well' }, h('img', { src: '/_blob/6fd410355e99dc069ec4aa01bec65e82', width: 20, height: 20, alt: 'voidlabs symbol, small-size cut' }), h('img', { src: '/_blob/6fd410355e99dc069ec4aa01bec65e82', width: 16, height: 16, alt: '' })), h('figcaption', null, 'Small-size cut, 16 to 31px. Heavier orbit, larger moon.')))));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- @dsCard group="Graphics" height=280 subtitle="The void passing in front of the light" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Eclipse</title><style>.row{display:flex;gap:var(--space-5);padding:var(--space-5);align-items:center} .dk{background:var(--surface);padding:0;border-radius:var(--radius-md)}</style></head>
+<body>
+<div id="root" class="row"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(V.Eclipse, { size: 220, label: 'Eclipse' }), h('div', { 'data-theme': 'dark', className: 'dk' }, h(V.Eclipse, { size: 220 }))));
+</script>
+</body>
+</html>

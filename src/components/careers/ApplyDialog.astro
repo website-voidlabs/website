@@ -1,0 +1,301 @@
+---
+/**
+ * The application form, in one native <dialog> shared by every role on the page.
+ * "Apply for this role" links open it for their role; without JavaScript those links fall back to
+ * an email draft. The form posts to the careers Apps Script, which stores the application in the
+ * Google Sheet and the resume in Google Drive.
+ *
+ * Fields: name, email, phone, LinkedIn or portfolio (optional), resume (PDF/DOC/DOCX, 5 MB), consent.
+ * Spam: a hidden honeypot field and a minimum fill time, checked again on the server.
+ */
+import { renderDS } from '../../lib/ds';
+import { company, privacy } from '../../lib/site';
+
+const field = (props: Record<string, unknown>) => renderDS('TextField', props);
+const faultIcon = renderDS('Icon', { name: 'fault', size: 16 });
+const closeIcon = renderDS('Icon', { name: 'close', size: 24 });
+const loader = renderDS('OrbitLoader', { size: 32, label: 'Sending application' }, 'Sending application');
+---
+<dialog class="apply" aria-labelledby="apply-title" data-api={import.meta.env.PUBLIC_CAREERS_API ?? ''} data-email={company.email}>
+  <div class="apply-head">
+    <div>
+      <p class="label">Application</p>
+      <h2 class="heading-2" id="apply-title">Apply for <span data-role-title></span></h2>
+      <p class="body-sm apply-meta" data-role-meta></p>
+    </div>
+    <button type="button" class="vl-btn vl-btn-ghost vl-btn-md apply-x" data-close>
+      <Fragment set:html={closeIcon} /><span class="visually-hidden">Close</span>
+    </button>
+  </div>
+
+  <div class="apply-status" data-status aria-live="polite"></div>
+
+  <form class="apply-form" novalidate>
+    <input type="hidden" name="jobId">
+    <div class="apply-trap" aria-hidden="true">
+      <label>Company website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <Fragment set:html={field({ label: 'Full name', name: 'name', required: true, autoComplete: 'name', maxLength: 120 })} />
+    <Fragment set:html={field({ label: 'Email', name: 'email', type: 'email', required: true, autoComplete: 'email', maxLength: 200, hint: 'We contact you here about this application.' })} />
+    <Fragment set:html={field({ label: 'Phone', name: 'phone', type: 'tel', required: true, autoComplete: 'tel', maxLength: 30, hint: 'With country code, like +91 98765 43210.' })} />
+    <Fragment set:html={field({ label: 'LinkedIn or portfolio (optional)', name: 'link', type: 'url', autoComplete: 'url', maxLength: 300, placeholder: 'https://' })} />
+
+    <div class="vl-field apply-file" data-field="resume">
+      <label for="apply-resume" class="vl-field-label">Resume</label>
+      <input id="apply-resume" class="apply-file-input" type="file" name="resume" required
+        accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        aria-describedby="apply-resume-d">
+      <div id="apply-resume-d" class="vl-field-hint">PDF, DOC or DOCX, up to 5 MB.</div>
+    </div>
+
+    <div class="apply-consent" data-field="consent">
+      <div class="apply-check">
+        <input id="apply-consent" type="checkbox" name="consent" required aria-describedby="apply-consent-d">
+        <label for="apply-consent" class="body-sm">
+          I agree that voidlabs may store the details and resume I send here, to consider me for this role and contact me about it.
+        </label>
+      </div>
+      <div id="apply-consent-d" class="vl-field-hint"></div>
+      <p class="caption apply-notice">
+        We use your application only to assess you for this role. We keep it for {privacy.retentionMonths} months, then delete it.
+        To see, correct or delete your data sooner, write to <a class="vl-link" href={`mailto:${privacy.contactEmail}`}>{privacy.contactEmail}</a>.
+        Read our <a class="vl-link" href={privacy.policyPath}>Privacy Policy</a>.
+      </p>
+    </div>
+
+    <div class="apply-actions">
+      <button type="submit" class="vl-btn vl-btn-primary vl-btn-lg">Send application</button>
+      <button type="button" class="vl-btn vl-btn-secondary vl-btn-lg" data-close>Cancel</button>
+      <span class="apply-loading" hidden set:html={loader} />
+    </div>
+  </form>
+
+  <template data-fault-icon><Fragment set:html={faultIcon} /></template>
+  <template data-notice-nominal><Fragment set:html={renderDS('Notice', { tone: 'nominal', title: '%%TITLE%%' }, '%%BODY%%')} /></template>
+  <template data-notice-fault><Fragment set:html={renderDS('Notice', { tone: 'fault', title: '%%TITLE%%' }, '%%BODY%%')} /></template>
+</dialog>
+
+<script>
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const EXT = /\.(pdf|docx?)$/i;
+  const MIN_FILL_MS = 3000;
+
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.apply')!;
+  const form = dialog.querySelector<HTMLFormElement>('form')!;
+  const status = dialog.querySelector<HTMLElement>('[data-status]')!;
+  const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const loading = form.querySelector<HTMLElement>('.apply-loading')!;
+  const api = dialog.dataset.api;
+  const contactEmail = dialog.dataset.email!;
+  const faultIcon = dialog.querySelector<HTMLTemplateElement>('[data-fault-icon]')!.innerHTML;
+  let openedAt = 0;
+  let role = { id: '', title: '' };
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const notice = (tone: 'nominal' | 'fault', title: string, bodyHtml: string) =>
+    dialog.querySelector<HTMLTemplateElement>(`[data-notice-${tone}]`)!.innerHTML
+      .replace('%%TITLE%%', esc(title)).replace('%%BODY%%', bodyHtml);
+
+  /* ---- Field errors, in the design system's TextField error style ---- */
+  const wrapOf = (name: string) =>
+    form.querySelector<HTMLElement>(`[data-field="${name}"]`) ??
+    form.querySelector(`[name="${name}"]`)?.closest<HTMLElement>('.vl-field') ??
+    null;
+  const hints = new Map<HTMLElement, string>();
+  function setError(name: string, message: string | null) {
+    const wrap = wrapOf(name);
+    if (!wrap) return;
+    const input = wrap.querySelector<HTMLInputElement>('input')!;
+    let hint = wrap.querySelector<HTMLElement>('.vl-field-hint');
+    if (!hint) {
+      // TextField renders no hint element when it has no hint; add one to carry the error.
+      hint = document.createElement('div');
+      hint.className = 'vl-field-hint';
+      hint.id = `${input.id}-err`;
+      wrap.append(hint);
+      input.setAttribute('aria-describedby', hint.id);
+    }
+    if (!hints.has(hint)) hints.set(hint, hint.innerHTML);
+    wrap.classList.toggle('vl-field-error', !!message);
+    if (message) { input.setAttribute('aria-invalid', 'true'); hint.innerHTML = faultIcon + esc(message); }
+    else { input.removeAttribute('aria-invalid'); hint.innerHTML = hints.get(hint)!; }
+  }
+
+  function validate(): string | null {
+    const v = (n: string) => (form.elements.namedItem(n) as HTMLInputElement).value.trim();
+    const errors: [string, string | null][] = [
+      ['name', v('name').length >= 2 ? null : 'Enter your full name.'],
+      ['email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')) ? null : 'Enter an email address like name@example.com.'],
+      ['phone', v('phone').replace(/[^\d]/g, '').length >= 8 ? null : 'Enter a phone number with country code, like +91 98765 43210.'],
+      ['link', !v('link') || /^https?:\/\/\S+\.\S+/.test(v('link')) ? null : 'Enter a full web address starting with https://, or leave this empty.'],
+    ];
+    const file = (form.elements.namedItem('resume') as HTMLInputElement).files?.[0];
+    errors.push(['resume',
+      !file ? 'Attach your resume as a PDF, DOC or DOCX file.'
+      : !EXT.test(file.name) ? 'Attach your resume as a PDF, DOC or DOCX file.'
+      : file.size > MAX_BYTES ? `This file is ${(file.size / 1048576).toFixed(1)} MB. Attach a resume of 5 MB or less.`
+      : null]);
+    errors.push(['consent', (form.elements.namedItem('consent') as HTMLInputElement).checked ? null : 'Tick the box so we can store and assess your application.']);
+    let first: string | null = null;
+    for (const [name, msg] of errors) { setError(name, msg); if (msg && !first) first = name; }
+    return first;
+  }
+
+  // Clear a field's error as soon as it is corrected.
+  form.addEventListener('input', (e) => {
+    const name = (e.target as HTMLInputElement).name;
+    if (wrapOf(name)?.classList.contains('vl-field-error')) validate();
+  });
+
+  /* ---- Open and close ---- */
+  function open(id: string, title: string, meta: string) {
+    role = { id, title };
+    form.reset();
+    form.hidden = false;
+    status.innerHTML = '';
+    hints.forEach((html, hint) => { hint.innerHTML = html; });
+    form.querySelectorAll('.vl-field-error').forEach((w) => w.classList.remove('vl-field-error'));
+    form.querySelectorAll('[aria-invalid]').forEach((i) => i.removeAttribute('aria-invalid'));
+    (form.elements.namedItem('jobId') as HTMLInputElement).value = id;
+    dialog.querySelector('[data-role-title]')!.textContent = title;
+    dialog.querySelector('[data-role-meta]')!.textContent = meta;
+    openedAt = Date.now();
+    dialog.showModal();
+    (form.elements.namedItem('name') as HTMLInputElement).focus();
+  }
+  document.querySelectorAll<HTMLAnchorElement>('[data-apply]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      open(a.dataset.apply!, a.dataset.title!, a.dataset.meta ?? '');
+    }),
+  );
+  dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // click on the backdrop
+
+  /* ---- Submit ---- */
+  const readBase64 = (file: File) =>
+    new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1] ?? '');
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(file);
+    });
+
+  const failBody = (reason: string) =>
+    `${esc(reason)} If it keeps failing, email your resume to <a class="vl-link" href="mailto:${esc(contactEmail)}?subject=${encodeURIComponent(`Application: ${role.title}`)}">${esc(contactEmail)}</a>.`;
+
+  function busy(on: boolean) {
+    submit.disabled = on;
+    loading.hidden = !on;
+    form.setAttribute('aria-busy', String(on));
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.innerHTML = '';
+    const invalid = validate();
+    if (invalid) {
+      (form.querySelector(`[name="${invalid}"]`) as HTMLElement).focus();
+      return;
+    }
+    if (!api) {
+      status.innerHTML = notice('fault', 'Applications are not connected yet', failBody('Online applications open soon.'));
+      return;
+    }
+    const data = new FormData(form);
+    const file = data.get('resume') as File;
+    busy(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60_000);
+    try {
+      const payload = {
+        jobId: role.id,
+        name: String(data.get('name')).trim(),
+        email: String(data.get('email')).trim(),
+        phone: String(data.get('phone')).trim(),
+        link: String(data.get('link')).trim(),
+        consent: true,
+        website: String(data.get('website') ?? ''),
+        elapsedMs: Math.max(Date.now() - openedAt, 0),
+        resume: { name: file.name, type: file.type, data: await readBase64(file) },
+        page: location.href,
+      };
+      // Sent as text/plain so the browser makes a simple request (Apps Script cannot answer CORS preflights).
+      const res = await fetch(api, { method: 'POST', body: JSON.stringify(payload), signal: controller.signal });
+      const body = (await res.json()) as { ok: boolean; error?: string; field?: string };
+      if (body.ok) {
+        form.hidden = true;
+        status.innerHTML = notice('nominal', 'Application sent',
+          `We have your application for ${esc(role.title)}. If your profile fits the role, we contact you at ${esc(payload.email)}.`) +
+          '<div class="apply-actions"><button type="button" class="vl-btn vl-btn-secondary vl-btn-lg" data-done>Close</button></div>';
+        status.querySelector<HTMLButtonElement>('[data-done]')!.addEventListener('click', () => dialog.close());
+        status.querySelector<HTMLButtonElement>('[data-done]')!.focus();
+      } else if (body.field && wrapOf(body.field)) {
+        setError(body.field, body.error ?? 'Check this field.');
+        (form.querySelector(`[name="${body.field}"]`) as HTMLElement).focus();
+      } else {
+        status.innerHTML = notice('fault', 'Your application was not sent', failBody(body.error ?? 'Send it again in a minute.'));
+      }
+    } catch {
+      status.innerHTML = notice('fault', 'Your application was not sent',
+        failBody('We could not reach our application service. Check your connection and send it again.'));
+    } finally {
+      clearTimeout(timer);
+      busy(false);
+    }
+  });
+</script>
+
+<style>
+  .apply {
+    width: min(640px, calc(100vw - 2 * var(--space-4)));
+    max-height: calc(100dvh - 2 * var(--space-4));
+    padding: var(--space-6);
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-overlay);
+  }
+  .apply::backdrop { background: rgb(0 0 0 / 0.5); }
+  :global(html:has(dialog.apply[open])) { overflow: hidden; }
+  .apply-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); margin-bottom: var(--space-5); }
+  .apply-head .label { margin-bottom: var(--space-1); }
+  .apply-meta { color: var(--ink-muted); margin-top: var(--space-2); }
+  .apply-x { padding: 0 var(--space-2); flex: none; }
+  .apply-status:not(:empty) { margin-bottom: var(--space-5); }
+  .apply-form { display: flex; flex-direction: column; gap: var(--space-5); }
+  .apply-form[hidden] { display: none; }
+  /* Markup injected after sending is not scoped by Astro, so these rules are global within the status area. */
+  .apply-status :global(.apply-actions) { display: flex; gap: var(--space-3); margin-top: var(--space-5); }
+  .apply-form :global(.vl-field) { max-width: none; }
+  .apply-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+  /* File field: no file input in the design system, so it follows TextField's rules */
+  .apply-file-input {
+    font: var(--text-body-sm); color: var(--ink-muted); width: 100%;
+    padding: var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface);
+  }
+  .apply-file-input:hover { border-color: var(--ink-muted); }
+  .apply-file-input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .apply-file-input::file-selector-button {
+    font: var(--text-label); height: 32px; padding: 0 var(--space-3); margin-right: var(--space-3);
+    border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); cursor: pointer;
+  }
+  .apply-file.vl-field-error .apply-file-input { border-color: var(--orbit-ink); }
+  .apply-file.vl-field-error .vl-field-hint, .apply-consent.vl-field-error .vl-field-hint { color: var(--orbit-ink); }
+
+  .apply-check { display: flex; gap: var(--space-3); align-items: flex-start; }
+  .apply-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--action); }
+  .apply-check input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .apply-consent .vl-field-hint:not(:empty) { margin-top: var(--space-2); }
+  .apply-notice { margin-top: var(--space-3); max-width: 60ch; }
+
+  .apply-actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-2); }
+  .apply-loading:not([hidden]) { display: inline-flex; }
+
+  @media (max-width: 560px) {
+    .apply { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: var(--radius-none); padding: var(--space-5); }
+  }
+</style>

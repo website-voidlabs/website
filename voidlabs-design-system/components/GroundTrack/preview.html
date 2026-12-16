@@ -1,0 +1,12 @@
+<!-- @dsCard group="Graphics" height=300 subtitle="A satellite’s path over a map grid" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>GroundTrack</title><style>body{padding:var(--space-5)} .cap{font-size:13px;line-height:18px;color:var(--ink-muted);margin-top:var(--space-2)}</style></head>
+<body>
+<div id="root"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(V.GroundTrack, { height: 220, label: 'Ground track of the current pass' }), h('p', { className: 'cap' }, 'Past passes in hairline, the live pass in orbit red, the predicted path dotted.')));
+</script>
+</body>
+</html>

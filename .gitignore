@@ -1,2 +1,9 @@
 .DS_Store
 node_modules/
+dist/
+.astro/
+# Client documents: quotation and design-system export, not for the public repo
+/Void Labs Quotation Revised.pdf
+/voidlabs  design system.pdf
+.env
+.env.*

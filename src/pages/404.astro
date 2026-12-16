@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import DS from '../components/DS.astro';
+---
+<Base title="Page not found | voidlabs" description="The page you asked for is not on voidlabs." noindex>
+  <section class="nf">
+    <div class="wrap nf-grid">
+      <div>
+        <h1 class="display-l">We lost this page</h1>
+        <p class="body-lg nf-text">The page you asked for is not here. Check the address, or start again from the home page.</p>
+        <a class="vl-btn vl-btn-primary vl-btn-lg" href="/">Go to the home page</a>
+      </div>
+      <DS name="Eclipse" props={{ size: 240 }} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: var(--space-9); }
+  .nf-grid { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); flex-wrap: wrap; }
+  .nf h1 { margin-bottom: var(--space-4); }
+  .nf-text { margin-bottom: var(--space-6); }
+</style>

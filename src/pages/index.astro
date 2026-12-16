@@ -1,0 +1,243 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import DS from '../components/DS.astro';
+import LaunchChart from '../components/LaunchChart.astro';
+import { company } from '../lib/site';
+import deployer from '../assets/img/deployer.jpg';
+import composites from '../assets/img/composites.jpg';
+
+const home = new URL('/', Astro.site).href;
+const schema = [
+  {
+    '@type': 'Product',
+    '@id': `${home}#deployer`,
+    name: 'voidlabs satellite deployer',
+    description:
+      'Amongst the lightest commercial satellite deployers on the market. Modular composite design in multiple sizes, with camera feed and deployment velocity measurement, qualification-tested for high reliability.',
+    brand: { '@id': `${home}#organization` },
+    category: 'Satellite deployer',
+    material: 'Composite',
+    image: new URL(deployer.src, Astro.site).href,
+    url: `${home}#product`,
+  },
+  {
+    '@type': 'ItemList',
+    name: 'voidlabs services',
+    itemListElement: ['Integration services', 'Mission management services', 'Satellite parts design', 'Satellite manufacturing']
+      .map((name, i) => ({ '@type': 'ListItem', position: i + 1, name })),
+  },
+];
+
+/* Long-term vision: the moon at four points on the orbit, drawn to the logo's geometry (36.5° tilt, 2px orbit). */
+const vision = [
+  { n: '01', title: 'Deployers', text: 'Releasing satellites into orbit', moon: [47.9, 10.3] },
+  { n: '02', title: 'Intersatellite communication constellation', text: 'Real time ground connectivity for satellites', moon: [13.1, 40.5], link: { href: '/oisl-demo/', label: 'OISL vs GS demo' } },
+  { n: '03', title: 'Orbital transfer vehicles', text: 'Taking satellites from one orbit to another', moon: [63.0, 7.4] },
+  { n: '04', title: 'Satellite servicing', text: 'Servicing satellites in orbit', moon: [20.2, 52.8] },
+];
+---
+<Base
+  title="voidlabs | Lightest commercial satellite deployers"
+  description="voidlabs builds lightweight composite commercial satellite deployers, bundled with integration, mission management, satellite parts design, and manufacturing."
+  schema={schema}
+  dateModified="2026-12-14"
+>
+  <section class="hero" aria-labelledby="hero-h">
+    <DS name="OrbitField" props={{ height: 640, x: 0.78 }}>
+      <div class="wrap hero-copy">
+        <div class="hero-panel">
+          <h1 class="display-xl" id="hero-h">Infrastructure for the in orbit economy</h1>
+          <p class="body-lg">voidlabs is building some of the lightest commercial satellite deployers on the market</p>
+          <div class="actions">
+            <a class="vl-btn vl-btn-primary vl-btn-lg" href={`mailto:${company.email}`}>Buy a deployer</a>
+          </div>
+        </div>
+      </div>
+    </DS>
+  </section>
+
+  <section class="sec" id="why">
+    <div class="wrap">
+      <p class="label">Why now</p>
+      <h2 class="display-l">Something changed in orbit</h2>
+      <p class="body-lg lead">For six decades the world launched about 200 objects a year. Then it broke upward: 4,510 in 2025 alone.</p>
+      <LaunchChart />
+    </div>
+  </section>
+
+  <div class="divider-wrap"><DS name="OrbitDivider" /></div>
+
+  <section class="sec" id="problem">
+    <div class="wrap split">
+      <div>
+        <p class="label">The deployer</p>
+        <h2 class="heading-1">Every satellite rides in a deployer</h2>
+        <ul class="rows">
+          <li>A small satellite cannot bolt straight onto a rocket.</li>
+          <li>It is fixed to the rocket with a dispenser.</li>
+          <li>The dispenser releases the satellite into orbit at the right time.</li>
+          <li>It also protects the rocket if something goes wrong with the satellite.</li>
+        </ul>
+      </div>
+      <figure class="photo">
+        <Picture src={deployer} formats={['avif', 'webp']} widths={[480, 758]} sizes="(max-width: 860px) 100vw, 576px"
+          alt="A small satellite being released into orbit from a satellite deployer" />
+        <figcaption class="caption">Image for representation only</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="heavy" data-theme="dark" aria-labelledby="heavy-h">
+    <div class="wrap">
+      <p class="label">The problem</p>
+      <h2 class="heading-1" id="heavy-h">Current deployers are too heavy</h2>
+      <p class="body-lg heavy-in">In space,</p>
+      <p class="display-xl heavy-big">Heavy = expensive</p>
+    </div>
+  </section>
+
+  <section class="sec" id="product">
+    <div class="wrap">
+      <p class="label">Our answer</p>
+      <h2 class="display-l">Our deployers solve this problem</h2>
+      <div class="grid2">
+        <article><span class="label">Lightweight design</span><h3 class="heading-2">Amongst the lightest commercial deployers on the market</h3></article>
+        <article><span class="label">Market optimised</span><h3 class="heading-2">A modular design lets us offer multiple sizes</h3></article>
+        <article><span class="label">Smart features</span><h3 class="heading-2">Camera feed and deployment velocity measurement</h3></article>
+        <article><span class="label">Tested and qualified</span><h3 class="heading-2">Qualification-tested for high reliability</h3></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-raised" id="composites">
+    <div class="wrap split split-rev">
+      <h2 class="display-l">Our deployers are light because they’re made of composites.</h2>
+      <figure class="photo photo-tall">
+        <Picture src={composites} formats={['avif', 'webp']} widths={[480, 679]} sizes="(max-width: 860px) 100vw, 520px"
+          alt="A voidlabs engineer machining a composite satellite deployer part" />
+      </figure>
+    </div>
+  </section>
+
+  <div class="divider-wrap"><DS name="OrbitDivider" /></div>
+
+  <section class="sec" id="services">
+    <div class="wrap">
+      <p class="label">Beyond the deployer</p>
+      <h2 class="display-l">More than deployers</h2>
+      <p class="body-lg lead">We bundle services with the deployer for a complete end-to-end offering.</p>
+      <div class="grid2">
+        <article><h3 class="heading-2">Integration services</h3></article>
+        <article><h3 class="heading-2">Mission management services</h3></article>
+        <article><h3 class="heading-2">Satellite parts design</h3></article>
+        <article><h3 class="heading-2">Satellite manufacturing</h3></article>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-wrap"><DS name="OrbitDivider" /></div>
+
+  <section class="sec" id="vision">
+    <div class="wrap">
+      <p class="label">Roadmap</p>
+      <h2 class="display-l">Long-term vision</h2>
+      <div class="vision">
+        {vision.map((v) => (
+          <article>
+            <svg viewBox="0 0 80 60" width="96" height="72" aria-hidden="true">
+              <ellipse cx="40" cy="30" rx="34" ry="13.12" transform="rotate(-36.5 40 30)" fill="none" stroke="var(--orbit)" stroke-width="2" />
+              <circle cx="40" cy="30" r="9" fill="currentColor" />
+              <circle cx={v.moon[0]} cy={v.moon[1]} r="3.6" fill="currentColor" />
+            </svg>
+            <span class="data vision-n">{v.n}</span>
+            <h3 class="heading-3">{v.title}</h3>
+            <p>{v.text}</p>
+            {v.link && <p class="vision-link"><a class="vl-link" href={v.link.href}>{v.link.label}</a></p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-theme="dark" aria-labelledby="contact-h">
+    <div class="wrap">
+      <h2 class="display-l" id="contact-h">Contact us</h2>
+      <p class="body-lg"><a class="vl-link" href={`mailto:${company.email}`}>{company.email}</a></p>
+      <p class="body-lg"><a class="vl-link" href={`tel:${company.phone.e164}`}>{company.phone.display}</a></p>
+    </div>
+    <div class="contact-band"><DS name="GroundTrack" props={{ height: 240 }} /></div>
+  </section>
+</Base>
+
+<script>
+  /* Hero: two moons travel their orbits at constant speed (the brand's orbital motion).
+     Geometry is read from the design-system OrbitField SVG: circle 0 is the planet, circle 1 the
+     moon on the innermost orbit, the last circle the moon on the red orbit. */
+  const svg = document.querySelector<SVGSVGElement>('.hero .vl-gfx-bg');
+  if (svg && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const circles = svg.querySelectorAll('circle');
+    const ellipses = svg.querySelectorAll('ellipse');
+    const planet = circles[0], moonB = circles[1], moonA = circles[circles.length - 1];
+    const px = +planet.getAttribute('cx')!, py = +planet.getAttribute('cy')!;
+    const rInner = +ellipses[0].getAttribute('rx')!, rRed = +ellipses[1].getAttribute('rx')!;
+    const TILT = (-36.5 * Math.PI) / 180, RATIO = 52.5 / 136;
+    const onOrbit = (rx: number, deg: number) => {
+      const t = (deg * Math.PI) / 180, x = rx * Math.cos(t), y = rx * RATIO * Math.sin(t);
+      return [px + x * Math.cos(TILT) - y * Math.sin(TILT), py + x * Math.sin(TILT) + y * Math.cos(TILT)];
+    };
+    const place = (el: SVGCircleElement, [x, y]: number[]) => { el.setAttribute('cx', x.toFixed(2)); el.setAttribute('cy', y.toFixed(2)); };
+    let frame = 0, start: number | undefined, offset = 0;
+    const tick = (now: number) => {
+      start ??= now - offset;
+      const t = now - start;
+      place(moonA, onOrbit(rRed, -58 + (t / 40000) * 360));
+      place(moonB, onOrbit(rInner, 205 - (t / 22000) * 360));
+      frame = requestAnimationFrame(tick);
+    };
+    // Run only while the hero is on screen.
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (!frame) frame = requestAnimationFrame(tick); }
+      else if (frame) { cancelAnimationFrame(frame); frame = 0; offset = performance.now() - (start ?? 0); start = undefined; }
+    }).observe(svg);
+  }
+</script>
+
+<style>
+  .hero :global(.vl-gfx-field) { min-height: clamp(560px, calc(100svh - 64px), 900px) !important; display: flex; align-items: center; }
+  .hero :global(.vl-gfx-content) { width: 100%; }
+  .hero-copy { padding-block: var(--space-9); }
+  /* Design system: copy over OrbitField never crosses orbit lines; it sits on a solid panel that
+     runs to the left edge, away from the planet. */
+  .hero-panel { position: relative; max-width: 560px; padding: var(--space-6) var(--space-6) var(--space-6) 0; background: var(--surface); }
+  .hero-panel::before { content: ''; position: absolute; inset: 0 100% 0 auto; width: 50vw; background: var(--surface); }
+  .hero h1 { margin-bottom: var(--space-5); }
+  .actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-6); }
+
+  .heavy { padding-block: var(--space-9); }
+  .heavy-in { color: var(--ink-muted); margin-top: var(--space-8); }
+  .heavy-big { font-size: clamp(56px, 11vw, 144px); line-height: 0.92; max-width: 8ch; }
+
+  .vision { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); margin-top: var(--space-7); }
+  .vision svg { display: block; margin-bottom: var(--space-5); color: var(--ink); }
+  .vision-n { display: block; border-top: 1px solid var(--ink); padding-top: var(--space-4); }
+  .vision h3 { margin-block: var(--space-1) var(--space-2); }
+  .vision p { color: var(--ink-muted); }
+  .vision-link { margin-top: var(--space-2); }
+
+  .contact { padding-top: var(--space-9); overflow: hidden; }
+  .contact h2 { margin-bottom: var(--space-5); }
+  .contact p { margin-bottom: var(--space-3); }
+  .contact-band { margin-top: var(--space-8); }
+
+  @media (max-width: 860px) {
+    .hero :global(.vl-gfx-field) { align-items: flex-end; }
+    .hero-copy { padding-block: var(--space-9) 0; }
+    .hero-panel { max-width: none; margin-inline: calc(-1 * var(--space-5)); padding: var(--space-6) var(--space-5) var(--space-7); }
+    .hero-panel::before { display: none; }
+    .vision { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .vision { grid-template-columns: 1fr; }
+  }
+</style>

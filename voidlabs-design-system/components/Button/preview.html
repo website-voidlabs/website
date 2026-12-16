@@ -1,0 +1,23 @@
+<!-- @dsCard group="Actions" height=160 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Button</title></head>
+<body>
+<div id="root" class="vl-stack"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h('div', { className: 'vl-row', style: { padding: 0 } },
+    h(V.Button, { variant: 'primary', icon: 'launch' }, 'Schedule pass'),
+    h(V.Button, { variant: 'secondary' }, 'View telemetry'),
+    h(V.Button, { variant: 'ghost' }, 'Cancel'),
+    h(V.Button, { variant: 'destructive', icon: 'fault' }, 'Abort sequence'),
+    h(V.Button, { variant: 'primary', disabled: true }, 'Uplink locked')),
+  h('div', { className: 'vl-row', style: { padding: 0 } },
+    h(V.Button, { variant: 'primary', size: 'sm' }, 'Small'),
+    h(V.Button, { variant: 'primary', size: 'md' }, 'Medium'),
+    h(V.Button, { variant: 'primary', size: 'lg' }, 'Large'),
+    h(V.Button, { variant: 'secondary', size: 'md', iconEnd: 'external' }, 'Open docs'))));
+</script>
+</body>
+</html>

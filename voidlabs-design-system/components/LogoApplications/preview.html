@@ -1,0 +1,43 @@
+<!-- @dsCard group="Logo" height=800 page subtitle="App icons, favicon, avatar, patch and the flight edition" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>LogoApplications</title><style>
+body{padding:var(--space-5)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-4)}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:var(--space-4);padding:var(--space-6) var(--space-5) var(--space-4);border-radius:var(--radius-md);min-height:150px}
+.tile .cap{font-size:13px;line-height:18px}
+.on-vac{background:#ffffff;color:#000000;box-shadow:inset 0 0 0 1px #d4d8dd}.on-vac .cap{color:#4d535b}
+.on-void{background:#000000;color:#ffffff}.on-void .cap{color:#a8aeb6}
+.on-orbit{background:#ff3131;color:#000000}.on-orbit .cap{color:#000000}
+.on-kapton{background:#e0a526;color:#000000}.on-kapton .cap{color:#000000}
+.on-raised{background:var(--surface-raised);color:var(--ink)}.on-raised .cap{color:var(--ink-muted)}
+.mark{display:flex;align-items:center;justify-content:center;flex:1}
+h2{font-family:var(--font-display);font-size:24px;line-height:30px;font-weight:600;margin:var(--space-6) 0 var(--space-3);color:var(--ink)}
+h2:first-child{margin-top:0}
+p.lead{margin:0 0 var(--space-4);font-size:14px;line-height:20px;color:var(--ink-muted);max-width:640px}
+
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-5) var(--space-4)}
+.apps figure{margin:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-3)}
+.apps figure.wide{grid-column:span 3}
+.apps img{display:block;border-radius:0}
+.apps figure>img:first-child{box-sizing:content-box}
+.stage{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4);background:#c9ced4;border-radius:var(--radius-md)}
+.apps figcaption{flex-basis:100%;font-size:13px;line-height:18px;color:var(--ink-muted)}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+ h('h2', null, 'Applications'),
+ h('p', { className: 'lead' }, 'Ready-made files for the places the logo lives most. Download them from the Applications asset group.'),
+ h('div', { className: 'apps' },
+  h('figure', null, h('div', { className: 'stage' }, h('img', { src: '/_blob/6ff4cf723d691553f58e922c301a7f2c', width: 112, height: 112, alt: 'App icon, void' })), h('figcaption', null, 'App icon, void. Default for iOS, Android and desktop.')),
+  h('figure', null, h('div', { className: 'stage' }, h('img', { src: '/_blob/b17c8a8741adcb81aa8fcde81ddbac86', width: 112, height: 112, alt: 'App icon, orbit' })), h('figcaption', null, 'App icon, orbit. Internal tools and beta builds.')),
+  h('figure', null, h('div', { className: 'stage' }, h('img', { src: '/_blob/d48bdfa967808a8c7274695d05f11118', width: 32, height: 32, alt: 'Favicon' }), h('img', { src: '/_blob/d48bdfa967808a8c7274695d05f11118', width: 16, height: 16, alt: '' })), h('figcaption', null, 'Favicon. Small-size cut on void.')),
+  h('figure', null, h('div', { className: 'stage' }, h('img', { src: '/_blob/708fb72ab75bd7e5dcea6a1f90f0c47b', width: 112, height: 112, alt: 'Social avatar' })), h('figcaption', null, 'Social avatar. Square; platforms crop it to a circle safely.')),
+  h('figure', null, h('div', { className: 'stage' }, h('img', { src: '/_blob/66edc04c2d99d2e410d1caccd8c41f69', width: 140, height: 140, alt: 'Mission patch template' })), h('figcaption', null, 'Mission patch template. Replace the lower arc with the mission name.')),
+  h('figure', { className: 'wide' }, h('div', { className: 'stage' }, h('img', { src: '/_blob/e04a776eb1a4e367f775d1945dcd54d6', height: 112, alt: 'voidlabs flight edition wordmark' })), h('figcaption', null, 'Flight edition. Kapton orbit on void, for hardware decals and launch merch only.')))));
+</script>
+</body>
+</html>

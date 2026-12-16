@@ -1,0 +1,233 @@
+/* voidlabs — generated from tokens.json */
+:root, [data-theme="light"] {
+  --surface: #ffffff; /* Page background. Vacuum white in light, true void black in dark: the logo's own grounds. */
+  --surface-raised: #f4f5f6; /* Panels, menus, table headers and inputs sitting on surface. */
+  --surface-well: #e8eaed; /* Recessed areas: code blocks, telemetry wells, selected rows. */
+  --line: #d4d8dd; /* Hairline dividers and card edges. Decorative only; never the sole edge of a control. */
+  --line-strong: #7e858f; /* Control borders (inputs, secondary buttons). Meets 3:1 on surface and surface-raised in both themes. */
+  --ink: #000000; /* Primary text and the logo's letters, on surface, surface-raised and surface-well. */
+  --ink-muted: #4d535b; /* Secondary text, captions and telemetry units, on surface, surface-raised and surface-well. */
+  --ink-subtle: #656b74; /* Placeholder text and disabled labels, on surface and surface-raised only. */
+  --orbit: #ff3131; /* The orbit ring. Signature red from the original mark: logo ring, the moon's path in illustrations, one chart highlight. Not for text on light grounds (3.6:1 on white). */
+  --orbit-ink: #cc1d1d; /* Red as text or fill in UI: faults, destructive actions. On surface, surface-raised and orbit-soft. */
+  --orbit-soft: #ffecec; /* Tinted ground behind orbit-ink text (fault notices, fault pills). */
+  --on-orbit: #ffffff; /* Text and icons on an orbit-ink fill (the destructive button's label). */
+  --action: #000000; /* Primary button fill. The void is the call to action; red stays reserved for the orbit and faults. */
+  --action-hover: #2c2f34; /* Primary button fill on hover and press. */
+  --on-action: #ffffff; /* Label and icon on an action fill. */
+  --kapton: #e0a526; /* Kapton gold, after the foil on flight hardware. Mission patches, hardware decals, print accents. As a fill only, with on-kapton text on it. */
+  --kapton-ink: #8a5b00; /* Caution status text and caution icons, on surface, surface-raised and kapton-soft. */
+  --on-kapton: #000000; /* Text and marks on a kapton fill. Stays void black in both themes (9.6:1). */
+  --kapton-soft: #fff4d9; /* Tinted ground behind kapton-ink text (caution notices and pills). */
+  --nominal: #0a5ac2; /* Nominal status, info, and selection. Blue keeps healthy-vs-fault off the red/green axis. On surface, surface-raised and nominal-soft. */
+  --nominal-soft: #e6f0fd; /* Tinted ground behind nominal text (nominal pills, info notices, selected rows). */
+  --focus: var(--nominal); /* Keyboard focus ring: 2px solid, 2px offset. Alias of nominal; 3:1 or better on every surface. */
+  --link-underline: var(--orbit); /* Underline colour for text links; the link text itself stays ink. A thin red line is the orbit in miniature. */
+  --void: #000000; /* The void itself, constant in both themes: the eclipse disc, image-frame grounds, and the chip behind ImageFrame captions. Not for text; use ink. */
+  --vacuum: #ffffff; /* Constant white for marks laid over photography and void: ImageFrame corners, crosshair and caption text on void (21:1). */
+  --viz-1: var(--ink); /* Chart series 1: the primary measurement. */
+  --viz-2: var(--nominal); /* Chart series 2. */
+  --viz-3: #b07a00; /* Chart series 3 (kapton family, darkened for light grounds). */
+  --viz-4: var(--orbit); /* Chart series 4, or the one highlighted line. Never more than one red series. */
+  --shadow-overlay: 0 12px 32px rgba(0,0,0,0.16), 0 0 0 1px rgba(0,0,0,0.06); /* Menus, popovers and dialogs only. Resting surfaces never cast shadows; they separate by surface steps. */
+}
+[data-theme="dark"] {
+  --surface: #000000;
+  --surface-raised: #121315;
+  --surface-well: #1d1f23;
+  --line: #2d3036;
+  --line-strong: #6e757f;
+  --ink: #ffffff;
+  --ink-muted: #a8aeb6;
+  --ink-subtle: #8d949d;
+  --orbit: #ff3131;
+  --orbit-ink: #ff6161;
+  --orbit-soft: #2c0909;
+  --on-orbit: #000000;
+  --action: #ffffff;
+  --action-hover: #d6d9dd;
+  --on-action: #000000;
+  --kapton: #e0a526;
+  --kapton-ink: #f2c15a;
+  --on-kapton: #000000;
+  --kapton-soft: #2b1f03;
+  --nominal: #70b2ff;
+  --nominal-soft: #0a1e38;
+  --focus: var(--nominal);
+  --link-underline: var(--orbit);
+  --void: #000000;
+  --vacuum: #ffffff;
+  --viz-1: var(--ink);
+  --viz-2: var(--nominal);
+  --viz-3: #e0a526;
+  --viz-4: var(--orbit);
+  --shadow-overlay: 0 12px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.12);
+}
+:root {
+  --space-1: 4px; /* Icon-to-text in tight UI; gap inside telemetry cards. */
+  --space-2: 8px; /* Gap between related controls; button icon gap. */
+  --space-3: 12px; /* Input side padding; notice gaps; small-button padding. */
+  --space-4: 16px; /* Card padding; button side padding; form row gap. */
+  --space-5: 24px; /* Panel padding; nav link gap; large-button padding. */
+  --space-6: 32px; /* Gap between cards and sections inside a page. */
+  --space-7: 48px; /* Section spacing in product layouts. */
+  --space-8: 64px; /* Section spacing on marketing pages. */
+  --space-9: 96px; /* Hero padding; space around the wordmark on covers. */
+  --space-10: 144px; /* Large poster and keynote margins. */
+  --radius-none: 0; /* Full-bleed imagery, tables, the social avatar tile. */
+  --radius-sm: 4px; /* Buttons, inputs, small controls. Hardware-precise, barely softened. */
+  --radius-md: 8px; /* Cards, telemetry readouts, notices, menus. */
+  --radius-lg: 16px; /* Large panels, dialogs, image frames. */
+  --radius-full: 9999px; /* Status pills and the moon dot: anything that echoes the satellite. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* Default for UI state changes: opens, expands, hovers. */
+  --ease-orbit: linear; /* Continuous orbital motion only (the loader's moon). Constant speed, like the real thing. */
+  --duration-fast: 120ms; /* Hover and press feedback. */
+  --duration-base: 240ms; /* Panels opening, notices entering. */
+  --duration-orbit: 2400ms; /* One full lap of the moon in OrbitLoader. */
+  --z-nav: 100; /* Sticky NavBar. */
+  --z-overlay: 200; /* Menus, popovers, dialogs. */
+  --z-toast: 300; /* Transient notices above everything. */
+  --font-display: "League Spartan", "Futura", "Century Gothic", sans-serif;
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --text-display-xl: 700 88px/84px var(--font-display); /* One per page: the hero line. League Spartan, the wordmark's own face. */
+  --text-display-l: 700 64px/62px var(--font-display); /* Section openers on marketing pages and slide titles. */
+  --text-heading-1: 700 44px/46px var(--font-display); /* Page titles in product and docs. */
+  --text-heading-2: 700 32px/36px var(--font-display); /* Section headings. */
+  --text-heading-3: 600 24px/30px var(--font-display); /* Card and panel titles. */
+  --text-body-lg: 400 19px/30px var(--font-sans); /* Lead paragraphs and marketing body. */
+  --text-body: 400 16px/26px var(--font-sans); /* Default running text in product and docs. */
+  --text-body-sm: 400 14px/20px var(--font-sans); /* Dense UI text, table cells, secondary descriptions. */
+  --text-label: 500 14px/20px var(--font-sans); /* Form labels, button text, navigation. Sentence case. */
+  --text-caption: 400 12px/16px var(--font-sans); /* Footnotes, chart sources, legal lines. */
+  --text-readout-xl: 500 40px/44px var(--font-mono); /* Countdowns and the single headline number on a dashboard. Tabular figures. */
+  --text-readout: 500 28px/34px var(--font-mono); /* Telemetry values in readout cards. */
+  --text-data: 400 14px/20px var(--font-mono); /* Measured values, IDs and coordinates inside tables and logs. Never for labels or prose. */
+  --text-code: 400 13px/20px var(--font-mono); /* Code samples and command consoles. */
+}
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 88px;
+  line-height: 84px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.display-l {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 62px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.heading-1 {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 46px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.heading-2 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.heading-3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body-lg {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  line-height: 30px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-sm {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.readout-xl {
+  font-family: var(--font-mono);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.readout {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.data {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "League Spartan";
+  src: url("fonts/LeagueSpartan-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/IBMPlexSans-Variable.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}

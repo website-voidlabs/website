@@ -1,0 +1,133 @@
+---
+import Base from '../layouts/Base.astro';
+import DS from '../components/DS.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import JobCard from '../components/careers/JobCard.astro';
+import ApplyDialog from '../components/careers/ApplyDialog.astro';
+import { getJobs } from '../lib/jobs';
+import { plainTextToHtml } from '../lib/text';
+import { company, privacy } from '../lib/site';
+
+const jobs = await getJobs();
+const crumbs = [{ name: 'Careers', path: '/careers/' }];
+const home = new URL('/', Astro.site).href;
+const pageUrl = new URL('/careers/', Astro.site).href;
+
+/* JobPosting structured data, one per open role (quotation: AEO). */
+const jobSchema = jobs.map((j) => ({
+  '@type': 'JobPosting',
+  '@id': `${pageUrl}#${j.id}`,
+  url: `${pageUrl}#${j.id}`,
+  title: j.title,
+  description: plainTextToHtml(`${j.summary}\n\n${j.description}`, ''),
+  identifier: { '@type': 'PropertyValue', name: company.name, value: j.id },
+  datePosted: j.posted,
+  ...(j.closes && { validThrough: `${j.closes}T23:59:59+05:30` }),
+  employmentType: j.type,
+  hiringOrganization: { '@id': `${home}#organization` },
+  directApply: true,
+  ...(j.workplace === 'Remote'
+    ? { jobLocationType: 'TELECOMMUTE', applicantLocationRequirements: { '@type': 'Country', name: 'India' } }
+    : { jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: j.location.split(',')[0].trim(), addressCountry: 'IN' } } }),
+  ...(j.salaryMin && {
+    baseSalary: {
+      '@type': 'MonetaryAmount', currency: 'INR',
+      value: { '@type': 'QuantitativeValue', minValue: j.salaryMin, ...(j.salaryMax && { maxValue: j.salaryMax }), unitText: 'YEAR' },
+    },
+  }),
+}));
+
+/* FAQ: answers describe the real application process (AEO: FAQ section + FAQPage schema). */
+const faq = [
+  {
+    q: 'How do I apply for a job at voidlabs?',
+    a: 'Choose a role on this page and select "Apply for this role". Fill in the form and attach your resume as a PDF, DOC or DOCX file of up to 5 MB.',
+  },
+  {
+    q: 'What happens after I apply?',
+    a: 'Your application goes straight to our hiring team. If your profile fits the role, we contact you by email or phone.',
+  },
+  {
+    q: 'Can I apply if no role fits me?',
+    a: 'We take applications for open roles only. New roles appear on this page as soon as we start hiring for them.',
+  },
+  {
+    q: 'What do you do with my application data?',
+    a: `We use it only to assess you for the role you applied for. We keep it for ${privacy.retentionMonths} months, then delete it. To see, correct or delete it sooner, write to ${privacy.contactEmail}.`,
+  },
+];
+const faqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const count = jobs.length;
+---
+<Base
+  title="Careers at voidlabs | Satellite deployer jobs in India"
+  description={count
+    ? `voidlabs is hiring: ${count} open ${count === 1 ? 'role' : 'roles'} building lightweight composite satellite deployers. See each role and apply online.`
+    : 'Careers at voidlabs, builders of lightweight composite satellite deployers. See open roles and apply online.'}
+  breadcrumbs={crumbs}
+  schema={[...jobSchema, faqSchema]}
+>
+  <section class="careers-head">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <h1 class="display-xl">Careers at voidlabs</h1>
+      <p class="body-lg lead">
+        We build the lightest commercial satellite deployers on the market, and the integration, mission management and
+        manufacturing services that go with them. These are the roles we are hiring for now.
+      </p>
+    </div>
+    <DS name="GroundTrack" props={{ height: 200 }} />
+  </section>
+
+  <section class="sec" id="open-roles" aria-labelledby="roles-h">
+    <div class="wrap">
+      <div class="roles-head">
+        <h2 class="display-l" id="roles-h">Open roles</h2>
+        <p class="data">{count} {count === 1 ? 'role' : 'roles'}</p>
+      </div>
+      {count > 0 ? (
+        <div class="roles">{jobs.map((job) => <JobCard job={job} />)}</div>
+      ) : (
+        <div class="roles-empty">
+          <p class="heading-3">No open roles right now.</p>
+          <p class="body-lg">New roles appear here as soon as we start hiring for them. Check this page again, or write to us at <a class="vl-link" href={`mailto:${company.email}`}>{company.email}</a>.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <div class="divider-wrap"><DS name="OrbitDivider" /></div>
+
+  <section class="sec" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <h2 class="display-l" id="faq-h">Applying to voidlabs</h2>
+      <dl class="faq">
+        {faq.map((f) => (
+          <div>
+            <dt class="heading-3">{f.q}</dt>
+            <dd class="body-lg">{f.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  {count > 0 && <ApplyDialog />}
+</Base>
+
+<style>
+  .careers-head { padding-top: var(--space-7); }
+  .careers-head h1 { margin-top: var(--space-5); }
+  .careers-head .lead { margin-bottom: var(--space-7); }
+  .roles-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-5); }
+  .roles-head h2 { margin-bottom: 0; }
+  .roles { border-bottom: 1px solid var(--line); }
+  .roles-empty { border-top: 1px solid var(--ink); padding-top: var(--space-6); }
+  .roles-empty .body-lg { margin-top: var(--space-3); color: var(--ink-muted); }
+  .faq { margin: var(--space-6) 0 0; border-top: 1px solid var(--ink); max-width: 880px; }
+  .faq > div { padding-block: var(--space-5); border-bottom: 1px solid var(--line); }
+  .faq dd { margin: var(--space-2) 0 0; color: var(--ink-muted); }
+</style>

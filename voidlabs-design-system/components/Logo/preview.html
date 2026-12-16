@@ -1,0 +1,20 @@
+<!-- @dsCard group="Brand" height=260 subtitle="Live, theme-aware logo in every lockup" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Logo</title></head>
+<body>
+<div id="root"></div>
+<script>
+var V = window.Voidlabs, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'vl-stack' },
+  h('div', { className: 'vl-row', style: { padding: 0, gap: '48px', alignItems: 'flex-end' } },
+    h(V.Logo, { variant: 'wordmark', size: 72 }),
+    h(V.Logo, { variant: 'short', size: 72, title: 'void' }),
+    h(V.Logo, { variant: 'symbol', size: 72, title: 'voidlabs symbol' })),
+  h('div', { className: 'vl-row', style: { padding: 0, gap: '48px', alignItems: 'flex-end' } },
+    h(V.Logo, { variant: 'stacked', size: 104 }),
+    h(V.Logo, { variant: 'wordmark', tone: 'mono', size: 48 }),
+    h(V.Logo, { variant: 'symbol', tone: 'mono', size: 48, title: 'voidlabs symbol' }))));
+</script>
+</body>
+</html>

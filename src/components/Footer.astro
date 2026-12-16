@@ -1,0 +1,30 @@
+---
+/**
+ * Site footer. Company details come from src/lib/site.ts; registered name, CIN and address appear
+ * as soon as they are filled in there. Policy links are added with the policy pages.
+ */
+import { renderDS } from '../lib/ds';
+import { company } from '../lib/site';
+
+const logo = renderDS('Logo', { size: 28 });
+const year = new Date().getFullYear();
+const addr = company.address;
+---
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a href="/" class="footer-home" aria-label="voidlabs home" set:html={logo} />
+      <p class="body-sm footer-tagline">{company.tagline}</p>
+    </div>
+    <address class="body-sm">
+      {company.legalName && <span class="footer-line">{company.legalName}</span>}
+      {company.cin && <span class="footer-line">CIN <span class="data">{company.cin}</span></span>}
+      {addr && <span class="footer-line">{addr.street}, {addr.locality}, {addr.region} {addr.postalCode}, India</span>}
+      <span class="footer-line"><a class="vl-link" href={`mailto:${company.email}`}>{company.email}</a></span>
+      <span class="footer-line"><a class="vl-link" href={`tel:${company.phone.e164}`}>{company.phone.display}</a></span>
+    </address>
+  </div>
+  <div class="wrap footer-base">
+    <p class="caption">© {year} {company.legalName ?? company.name}</p>
+  </div>
+</footer>
