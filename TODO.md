@@ -23,6 +23,7 @@ Source: *Void Labs Quotation Revised.pdf* (scope) and *voidlabs design system.pd
 ## 1. Foundation
 - [x] Convert current site to Astro (branch `astro-migration`; Astro 6.4.8, Node ≥ 22.12)
 - [ ] Set up Vercel (settings come from `vercel.json`; Node 22) and connect domain
+- [ ] Repo is public only to get past Vercel Hobby's commit-author block. Before making it private again: either upgrade Vercel to Pro, or have website-voidlabs merge PRs on github.com, so the latest commit on `main` and `develop` is the owner's. Otherwise builds, Publish and the nightly rebuild are blocked.
 - [x] Import design tokens, self-hosted fonts (League Spartan, IBM Plex Sans, IBM Plex Mono), components (rendered at build time, no React in the browser)
 - [x] Shared layout: NavBar (wordmark logo, mobile menu), footer with company details
 - [ ] Footer: add policy links (with policy pages)
