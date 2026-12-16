@@ -113,21 +113,23 @@ function ensureSheet_(ss, name, headers) {
 
 /** Menu action: checks the Jobs tab, then asks the host to rebuild the website. */
 function publishJobs() {
-  const ui = SpreadsheetApp.getUi();
+  let ui = null;
+  try { ui = SpreadsheetApp.getUi(); } catch (err) { /* run from the script editor: messages go to the log */ }
+  const say = (msg) => (ui ? ui.alert(msg) : console.log(msg));
   const { jobs, problems } = readJobs_();
   if (problems.length) {
-    const answer = ui.alert(
-      'Some rows will not be published',
-      problems.join('\n') + '\n\nPublish the other roles anyway?',
-      ui.ButtonSet.YES_NO,
-    );
-    if (answer !== ui.Button.YES) return;
+    if (!ui) {
+      console.warn('Skipped rows:\n' + problems.join('\n'));
+    } else {
+      const answer = ui.alert('Some rows will not be published', problems.join('\n') + '\n\nPublish the other roles anyway?', ui.ButtonSet.YES_NO);
+      if (answer !== ui.Button.YES) return;
+    }
   }
   try {
     triggerRebuild_();
-    ui.alert(`Publishing ${jobs.length} open ${jobs.length === 1 ? 'role' : 'roles'}. The website updates in about 2 minutes.`);
+    say(`Publishing ${jobs.length} open ${jobs.length === 1 ? 'role' : 'roles'}. The website updates in about 2 minutes.`);
   } catch (err) {
-    ui.alert(`The website was not updated: ${err.message}`);
+    say(`The website was not updated: ${err.message}`);
   }
 }
 
